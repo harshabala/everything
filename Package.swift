@@ -5,7 +5,7 @@ let package = Package(
     name: "Everything",
     platforms: [.macOS(.v14)],
     targets: [
-        .target(
+        .executableTarget(
             name: "Everything",
             dependencies: [],
             path: "Everything",
@@ -14,12 +14,7 @@ let package = Package(
                 "Renderer/Everything-Bridging-Header.h",
                 "Shaders/Shaders.metal",
                 "Resources/README.md",
-                "Resources/Info.plist",
-                "App",
-                "UI",
-                "Renderer",
-                "Engine/SceneGraph.swift",
-                "Engine/Picker.swift"
+                "Resources/Info.plist"
             ],
             swiftSettings: [
                 .unsafeFlags(["-swift-version", "5"]),

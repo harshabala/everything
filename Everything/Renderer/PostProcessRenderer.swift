@@ -126,6 +126,11 @@ class PostProcessRenderer {
         var uniformsData = uniforms
 
         // 1. Brightness extract
+        guard let brightnessExtractPipeline = brightnessExtractPipeline,
+              let gaussianBlurPipeline = gaussianBlurPipeline,
+              let anamorphicBlurPipeline = anamorphicBlurPipeline,
+              let bloomCompositePipeline = bloomCompositePipeline else { return nil }
+
         let brightPass = makeRenderPassDescriptor(target: brightnessTexture, clearColor: MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1))
         guard let brightEncoder = commandBuffer.makeRenderCommandEncoder(descriptor: brightPass) else { return nil }
         brightEncoder.setRenderPipelineState(brightnessExtractPipeline)
@@ -194,7 +199,8 @@ class PostProcessRenderer {
         passDesc.colorAttachments[0].loadAction = .dontCare
         passDesc.colorAttachments[0].storeAction = .store
 
-        guard let encoder = commandBuffer.makeRenderCommandEncoder(descriptor: passDesc) else { return }
+        guard let tonemapPipeline = tonemapPipeline,
+              let encoder = commandBuffer.makeRenderCommandEncoder(descriptor: passDesc) else { return }
         var uniformsData = uniforms
         encoder.setRenderPipelineState(tonemapPipeline)
         encoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 0)

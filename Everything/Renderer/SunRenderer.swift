@@ -25,10 +25,10 @@ struct ProminenceParticle {
 
 class SunRenderer {
     let device: MTLDevice
-    let sunSurfacePipeline: MTLRenderPipelineState
-    let coronaPipeline: MTLRenderPipelineState
-    let prominencePipeline: MTLRenderPipelineState
-    let subsurfacePipeline: MTLRenderPipelineState
+    var sunSurfacePipeline: MTLRenderPipelineState?
+    var coronaPipeline: MTLRenderPipelineState?
+    var prominencePipeline: MTLRenderPipelineState?
+    var subsurfacePipeline: MTLRenderPipelineState?
     let sphereMesh: (vertexBuffer: MTLBuffer, indexBuffer: MTLBuffer, indexCount: Int)
     let quadVertexBuffer: MTLBuffer
 
@@ -294,6 +294,7 @@ class SunRenderer {
         let hasSDO: Int32 = sdoTexture != nil ? 1 : 0
         var hasSDOVal = hasSDO
 
+        guard let sunSurfacePipeline = sunSurfacePipeline else { return }
         encoder.setRenderPipelineState(sunSurfacePipeline)
         encoder.setVertexBuffer(sphereMesh.vertexBuffer, offset: 0, index: 0)
         encoder.setVertexBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 1)
@@ -339,6 +340,7 @@ class SunRenderer {
             pad0: 0, pad1: 0, pad2: 0
         )
 
+        guard let subsurfacePipeline = subsurfacePipeline else { return }
         encoder.setRenderPipelineState(subsurfacePipeline)
         encoder.setVertexBuffer(sphereMesh.vertexBuffer, offset: 0, index: 0)
         encoder.setVertexBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 1)
@@ -373,6 +375,7 @@ class SunRenderer {
             pad1: 0
         )
 
+        guard let coronaPipeline = coronaPipeline else { return }
         encoder.setRenderPipelineState(coronaPipeline)
         encoder.setVertexBuffer(quadVertexBuffer, offset: 0, index: 0)
         encoder.setVertexBytes(&coronaUniforms, length: MemoryLayout<CoronaUniforms>.size, index: 1)
@@ -399,6 +402,7 @@ class SunRenderer {
             time: uniforms.time
         )
 
+        guard let prominencePipeline = prominencePipeline else { return }
         encoder.setRenderPipelineState(prominencePipeline)
         encoder.setVertexBuffer(buffer, offset: 0, index: 0)
         encoder.setVertexBytes(&promUniforms, length: MemoryLayout<ProminenceUniforms>.size, index: 1)
