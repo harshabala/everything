@@ -19,7 +19,9 @@ class PerformanceMonitor: ObservableObject {
     init() {
         lastFpsTime = CFAbsoluteTimeGetCurrent()
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
-            self?.updateMemory()
+            Task { @MainActor in
+                self?.updateMemory()
+            }
         }
     }
     
@@ -57,9 +59,7 @@ class PerformanceMonitor: ObservableObject {
         }
         
         if kerr == KERN_SUCCESS {
-            DispatchQueue.main.async {
-                self.memoryUsage = Int64(info.resident_size)
-            }
+            self.memoryUsage = Int64(info.resident_size)
         }
     }
     

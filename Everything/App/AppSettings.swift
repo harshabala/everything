@@ -156,59 +156,59 @@ class AppSettings: ObservableObject, Codable {
     
     nonisolated func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
-        Task { @MainActor in
-            try? c.encode(qualityPreset, forKey: .qualityPreset)
-            try? c.encode(resolutionScale, forKey: .resolutionScale)
-            try? c.encode(msaaSamples, forKey: .msaaSamples)
-            try? c.encode(vsyncEnabled, forKey: .vsyncEnabled)
-            try? c.encode(bloomEnabled, forKey: .bloomEnabled)
-            try? c.encode(bloomIntensity, forKey: .bloomIntensity)
-            try? c.encode(bloomTightRadius, forKey: .bloomTightRadius)
-            try? c.encode(bloomWideRadius, forKey: .bloomWideRadius)
-            try? c.encode(bloomUltraRadius, forKey: .bloomUltraRadius)
-            try? c.encode(anamorphicEnabled, forKey: .anamorphicEnabled)
-            try? c.encode(anamorphicIntensity, forKey: .anamorphicIntensity)
-            try? c.encode(lensFlareEnabled, forKey: .lensFlareEnabled)
-            try? c.encode(filmGrainEnabled, forKey: .filmGrainEnabled)
-            try? c.encode(filmGrainIntensity, forKey: .filmGrainIntensity)
-            try? c.encode(chromaticAberrationEnabled, forKey: .chromaticAberrationEnabled)
-            try? c.encode(chromaticAberrationIntensity, forKey: .chromaticAberrationIntensity)
-            try? c.encode(tonemappingMode, forKey: .tonemappingMode)
-            try? c.encode(starTwinkleEnabled, forKey: .starTwinkleEnabled)
-            try? c.encode(starTwinkleSpeed, forKey: .starTwinkleSpeed)
-            try? c.encode(atmosphereEnabled, forKey: .atmosphereEnabled)
-            try? c.encode(coronaEnabled, forKey: .coronaEnabled)
-            try? c.encode(granulationEnabled, forKey: .granulationEnabled)
-            try? c.encode(prominencesEnabled, forKey: .prominencesEnabled)
-            try? c.encode(fieldOfView, forKey: .fieldOfView)
-            try? c.encode(mouseSensitivity, forKey: .mouseSensitivity)
-            try? c.encode(scrollSensitivity, forKey: .scrollSensitivity)
-            try? c.encode(invertMouseY, forKey: .invertMouseY)
-            try? c.encode(smoothCamera, forKey: .smoothCamera)
-            try? c.encode(cameraSmoothing, forKey: .cameraSmoothing)
-            try? c.encode(starLabelMode, forKey: .starLabelMode)
-            try? c.encode(planetLabels, forKey: .planetLabels)
-            try? c.encode(moonLabels, forKey: .moonLabels)
-            try? c.encode(satelliteLabels, forKey: .satelliteLabels)
-            try? c.encode(deepSkyLabels, forKey: .deepSkyLabels)
-            try? c.encode(constellationLines, forKey: .constellationLines)
-            try? c.encode(orbitLines, forKey: .orbitLines)
-            try? c.encode(orbitLineOpacity, forKey: .orbitLineOpacity)
-            try? c.encode(eclipticEnabled, forKey: .eclipticEnabled)
-            try? c.encode(gridEnabled, forKey: .gridEnabled)
-            try? c.encode(scaleBarEnabled, forKey: .scaleBarEnabled)
-            try? c.encode(fpsCounterEnabled, forKey: .fpsCounterEnabled)
-            try? c.encode(maxDiskBudget, forKey: .maxDiskBudget)
-            try? c.encode(autoDownloadStandard, forKey: .autoDownloadStandard)
-            try? c.encode(liveDataEnabled, forKey: .liveDataEnabled)
-            try? c.encode(solarUpdateInterval, forKey: .solarUpdateInterval)
-            try? c.encode(tleUpdateInterval, forKey: .tleUpdateInterval)
-            try? c.encode(offlineMode, forKey: .offlineMode)
-            try? c.encode(nasaAPIKey, forKey: .nasaAPIKey)
-            try? c.encode(defaultTimeScale, forKey: .defaultTimeScale)
-            try? c.encode(nBodyEnabled, forKey: .nBodyEnabled)
-            try? c.encode(showTrails, forKey: .showTrails)
-            try? c.encode(trailLength, forKey: .trailLength)
+        try MainActor.assumeIsolated {
+            try c.encode(self.qualityPreset, forKey: .qualityPreset)
+            try c.encode(self.resolutionScale, forKey: .resolutionScale)
+            try c.encode(self.msaaSamples, forKey: .msaaSamples)
+            try c.encode(self.vsyncEnabled, forKey: .vsyncEnabled)
+            try c.encode(self.bloomEnabled, forKey: .bloomEnabled)
+            try c.encode(self.bloomIntensity, forKey: .bloomIntensity)
+            try c.encode(self.bloomTightRadius, forKey: .bloomTightRadius)
+            try c.encode(self.bloomWideRadius, forKey: .bloomWideRadius)
+            try c.encode(self.bloomUltraRadius, forKey: .bloomUltraRadius)
+            try c.encode(self.anamorphicEnabled, forKey: .anamorphicEnabled)
+            try c.encode(self.anamorphicIntensity, forKey: .anamorphicIntensity)
+            try c.encode(self.lensFlareEnabled, forKey: .lensFlareEnabled)
+            try c.encode(self.filmGrainEnabled, forKey: .filmGrainEnabled)
+            try c.encode(self.filmGrainIntensity, forKey: .filmGrainIntensity)
+            try c.encode(self.chromaticAberrationEnabled, forKey: .chromaticAberrationEnabled)
+            try c.encode(self.chromaticAberrationIntensity, forKey: .chromaticAberrationIntensity)
+            try c.encode(self.tonemappingMode, forKey: .tonemappingMode)
+            try c.encode(self.starTwinkleEnabled, forKey: .starTwinkleEnabled)
+            try c.encode(self.starTwinkleSpeed, forKey: .starTwinkleSpeed)
+            try c.encode(self.atmosphereEnabled, forKey: .atmosphereEnabled)
+            try c.encode(self.coronaEnabled, forKey: .coronaEnabled)
+            try c.encode(self.granulationEnabled, forKey: .granulationEnabled)
+            try c.encode(self.prominencesEnabled, forKey: .prominencesEnabled)
+            try c.encode(self.fieldOfView, forKey: .fieldOfView)
+            try c.encode(self.mouseSensitivity, forKey: .mouseSensitivity)
+            try c.encode(self.scrollSensitivity, forKey: .scrollSensitivity)
+            try c.encode(self.invertMouseY, forKey: .invertMouseY)
+            try c.encode(self.smoothCamera, forKey: .smoothCamera)
+            try c.encode(self.cameraSmoothing, forKey: .cameraSmoothing)
+            try c.encode(self.starLabelMode, forKey: .starLabelMode)
+            try c.encode(self.planetLabels, forKey: .planetLabels)
+            try c.encode(self.moonLabels, forKey: .moonLabels)
+            try c.encode(self.satelliteLabels, forKey: .satelliteLabels)
+            try c.encode(self.deepSkyLabels, forKey: .deepSkyLabels)
+            try c.encode(self.constellationLines, forKey: .constellationLines)
+            try c.encode(self.orbitLines, forKey: .orbitLines)
+            try c.encode(self.orbitLineOpacity, forKey: .orbitLineOpacity)
+            try c.encode(self.eclipticEnabled, forKey: .eclipticEnabled)
+            try c.encode(self.gridEnabled, forKey: .gridEnabled)
+            try c.encode(self.scaleBarEnabled, forKey: .scaleBarEnabled)
+            try c.encode(self.fpsCounterEnabled, forKey: .fpsCounterEnabled)
+            try c.encode(self.maxDiskBudget, forKey: .maxDiskBudget)
+            try c.encode(self.autoDownloadStandard, forKey: .autoDownloadStandard)
+            try c.encode(self.liveDataEnabled, forKey: .liveDataEnabled)
+            try c.encode(self.solarUpdateInterval, forKey: .solarUpdateInterval)
+            try c.encode(self.tleUpdateInterval, forKey: .tleUpdateInterval)
+            try c.encode(self.offlineMode, forKey: .offlineMode)
+            try c.encode(self.nasaAPIKey, forKey: .nasaAPIKey)
+            try c.encode(self.defaultTimeScale, forKey: .defaultTimeScale)
+            try c.encode(self.nBodyEnabled, forKey: .nBodyEnabled)
+            try c.encode(self.showTrails, forKey: .showTrails)
+            try c.encode(self.trailLength, forKey: .trailLength)
         }
     }
     
@@ -235,9 +235,62 @@ class AppSettings: ObservableObject, Codable {
     }
     
     func reset() {
-        if let defaults = try? JSONEncoder().encode(AppSettings()) {
-            UserDefaults.standard.set(defaults, forKey: "appSettings")
-        }
-        // Force refresh from newly generated object
+        qualityPreset = .high
+        resolutionScale = 1.0
+        msaaSamples = 4
+        vsyncEnabled = true
+        
+        bloomEnabled = true
+        bloomIntensity = 0.6
+        bloomTightRadius = 4.0
+        bloomWideRadius = 20.0
+        bloomUltraRadius = 80.0
+        anamorphicEnabled = true
+        anamorphicIntensity = 0.3
+        lensFlareEnabled = true
+        filmGrainEnabled = false
+        filmGrainIntensity = 0.02
+        chromaticAberrationEnabled = false
+        chromaticAberrationIntensity = 0.005
+        tonemappingMode = .aces
+        starTwinkleEnabled = true
+        starTwinkleSpeed = 1.0
+        atmosphereEnabled = true
+        coronaEnabled = true
+        granulationEnabled = true
+        prominencesEnabled = true
+        
+        fieldOfView = 60.0
+        mouseSensitivity = 1.0
+        scrollSensitivity = 1.0
+        invertMouseY = false
+        smoothCamera = true
+        cameraSmoothing = 0.1
+        
+        starLabelMode = .namedOnly
+        planetLabels = true
+        moonLabels = false
+        satelliteLabels = false
+        deepSkyLabels = false
+        constellationLines = false
+        orbitLines = true
+        orbitLineOpacity = 0.4
+        eclipticEnabled = false
+        gridEnabled = false
+        scaleBarEnabled = true
+        fpsCounterEnabled = false
+        
+        maxDiskBudget = 25_000_000_000
+        autoDownloadStandard = true
+        liveDataEnabled = true
+        solarUpdateInterval = 720.0
+        tleUpdateInterval = 86400.0
+        offlineMode = false
+        nasaAPIKey = "DEMO_KEY"
+        
+        defaultTimeScale = 1.0
+        nBodyEnabled = false
+        showTrails = true
+        trailLength = 200
     }
 }

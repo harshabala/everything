@@ -6,10 +6,17 @@ struct EverythingApp: App {
     @StateObject private var coordinator = AppCoordinator.shared
     @StateObject private var performance = PerformanceMonitor()
 
+    init() {
+        print("🚀 EverythingApp initializing")
+    }
+
     var body: some Scene {
-        WindowGroup("Everything") {
+        let _ = print("🌍 EverythingApp body being built, onboarding=\(hasCompletedOnboarding)")
+        return WindowGroup("Everything") {
             Group {
+                let _ = print("📺 WindowGroup content building")
                 if hasCompletedOnboarding {
+                    let _ = print("📺 Main view loading")
                     ZStack {
                         ContentView()
                         HUDOverlay(
@@ -22,6 +29,7 @@ struct EverythingApp: App {
                         )
                     }
                 } else {
+                    let _ = print("📚 Onboarding view loading")
                     OnboardingView()
                         .environmentObject(coordinator.downloader)
                 }

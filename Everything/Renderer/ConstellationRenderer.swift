@@ -25,13 +25,13 @@ class ConstellationRenderer {
         descriptor.depthAttachmentPixelFormat = .depth32Float
 
         let vertexDescriptor = MTLVertexDescriptor()
-        vertexDescriptor.attributes[0].format = .float3
+        vertexDescriptor.attributes[0].format = .float4
         vertexDescriptor.attributes[0].offset = 0
         vertexDescriptor.attributes[0].bufferIndex = 0
         vertexDescriptor.attributes[1].format = .float4
-        vertexDescriptor.attributes[1].offset = 12
+        vertexDescriptor.attributes[1].offset = 16
         vertexDescriptor.attributes[1].bufferIndex = 0
-        vertexDescriptor.layouts[0].stride = 28
+        vertexDescriptor.layouts[0].stride = 32
         vertexDescriptor.layouts[0].stepFunction = .perVertex
 
         descriptor.vertexDescriptor = vertexDescriptor
@@ -62,6 +62,7 @@ class ConstellationRenderer {
                 vertices.append(p1.x)
                 vertices.append(p1.y)
                 vertices.append(p1.z)
+                vertices.append(1.0)
                 vertices.append(lineColor.x)
                 vertices.append(lineColor.y)
                 vertices.append(lineColor.z)
@@ -70,6 +71,7 @@ class ConstellationRenderer {
                 vertices.append(p2.x)
                 vertices.append(p2.y)
                 vertices.append(p2.z)
+                vertices.append(1.0)
                 vertices.append(lineColor.x)
                 vertices.append(lineColor.y)
                 vertices.append(lineColor.z)
@@ -77,7 +79,7 @@ class ConstellationRenderer {
             }
         }
 
-        lineCount = vertices.count / 7
+        lineCount = vertices.count / 8
         guard lineCount > 0 else { return }
 
         lineBuffer = device.makeBuffer(

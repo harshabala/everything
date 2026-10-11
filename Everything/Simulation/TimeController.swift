@@ -39,7 +39,9 @@ class TimeController: ObservableObject {
         stop()
         lastTickTime = CFAbsoluteTimeGetCurrent()
         timer = Timer.scheduledTimer(withTimeInterval: 1.0 / 60.0, repeats: true) { [weak self] _ in
-            self?.tick()
+            Task { @MainActor in
+                self?.tick()
+            }
         }
     }
     

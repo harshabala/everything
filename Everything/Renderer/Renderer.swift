@@ -37,11 +37,18 @@ struct ShaderLibrary {
     #include <metal_stdlib>
     using namespace metal;
 
+    struct Vertex {
+        float4 position;
+        float4 color;
+        float2 texCoord;
+        float3 normal;
+    };
+
     typedef struct {
-        simd_float4x4 modelMatrix;
-        simd_float4x4 viewMatrix;
-        simd_float4x4 projectionMatrix;
-        simd_float4x4 normalMatrix;
+        float4x4 modelMatrix;
+        float4x4 viewMatrix;
+        float4x4 projectionMatrix;
+        float4x4 normalMatrix;
         float time;
         float exposure;
         float bloomIntensity;
@@ -197,8 +204,8 @@ struct ShaderLibrary {
         return float4(1, 0.9, 0.3, 1);
     }
 
-    vertex PassThroughVertexOut satellite_vertex(uint vid [[vertex_id]],
-                                                  constant Uniforms &uniforms [[buffer(0)]]) {
+    vertex PassThroughVertexOut satellite_vertex_stub(uint vid [[vertex_id]],
+                                                      constant Uniforms &uniforms [[buffer(0)]]) {
         PassThroughVertexOut out;
         out.position = float4(0, 0, 0, 1);
         out.color = float4(0.8, 0.8, 0.8, 1);
@@ -207,7 +214,7 @@ struct ShaderLibrary {
         return out;
     }
 
-    fragment float4 satellite_fragment(PassThroughVertexOut in [[stage_in]]) {
+    fragment float4 satellite_fragment_stub(PassThroughVertexOut in [[stage_in]]) {
         return float4(0.8, 0.8, 0.8, 1);
     }
 
@@ -549,7 +556,7 @@ struct ShaderLibrary {
         float amplitude = 0.5;
         float frequency = 1.0;
         for (int i = 0; i < 5; i++) {
-            value += amplitude * voronoi3D(p * frequency + time * 0.01, time).x;
+            value += amplitude * voronoi3D(p * frequency + time * 0.01, time);
             amplitude *= 0.5;
             frequency *= 2.0;
         }
@@ -671,6 +678,18 @@ struct ShaderLibrary {
         float2 texCoord;
     };
 
+    typedef struct {
+        float4x4 viewMatrix;
+        float4x4 projectionMatrix;
+        float4x4 invProjection;
+        float3 sunPosition;
+        float sunRadius;
+        float coronaIntensity;
+        float time;
+        float pad0;
+        float pad1;
+    } CoronaUniforms;
+
     vertex CoronaVertexOut sun_corona_vertex(uint vid [[vertex_id]],
                                                constant CoronaUniforms &corona [[buffer(0)]]) {
         float2 positions2D[6] = {
@@ -686,18 +705,6 @@ struct ShaderLibrary {
         out.texCoord = uvs[vid];
         return out;
     }
-
-    typedef struct {
-        float4x4 viewMatrix;
-        float4x4 projectionMatrix;
-        float4x4 invProjection;
-        float3 sunPosition;
-        float sunRadius;
-        float coronaIntensity;
-        float time;
-        float pad0;
-        float pad1;
-    } CoronaUniforms;
 
     float coronaFbm(float3 p, float time) {
         float value = 0.0;
@@ -1119,12 +1126,12 @@ struct ShaderLibrary {
 
     // === BLACK HOLE LENSING SHADERS ===
     struct BlackHoleUniforms {
-        simd_float3 position;
+        float3 position;
         float mass;
         float spinParameter;
         float accretionRate;
         float _padding0;
-        simd_float2 _padding1;
+        float2 _padding1;
     };
 
     vertex float4 blackhole_lensing_vertex(uint vid [[vertex_id]],
@@ -1217,18 +1224,18 @@ struct ShaderLibrary {
 
     // === COMET PARTICLE SHADERS ===
     struct CometParticleIn {
-        simd_float3 position;
-        simd_float3 velocity;
+        float3 position;
+        float3 velocity;
         float lifetime;
         float maxLifetime;
         int type;
-        simd_float3 _padding;
+        float3 _padding;
     };
 
     vertex float4 comet_particle_vertex(uint vid [[vertex_id]],
                                           constant CometParticleIn* particles [[buffer(0)]],
                                           constant Uniforms &uniforms [[buffer(1)]],
-                                          constant simd_float3 &cometPosition [[buffer(2)]]) {
+                                          constant float3 &cometPosition [[buffer(2)]]) {
         CometParticleIn particle = particles[vid];
         float4 worldPos = float4(particle.position, 1.0);
         float4 viewPos = uniforms.viewMatrix * worldPos;
@@ -1251,8 +1258,8 @@ struct ShaderLibrary {
 
     // === COMET COMPUTE SHADER ===
     kernel void comet_update_particles(device CometParticleIn* particles [[buffer(0)]],
-                                        constant simd_float3 &cometPosition [[buffer(1)]],
-                                        constant simd_float3 &sunPosition [[buffer(2)]],
+                                        constant float3 &cometPosition [[buffer(1)]],
+                                        constant float3 &sunPosition [[buffer(2)]],
                                         constant float &dt [[buffer(3)]],
                                         constant uint &count [[buffer(4)]],
                                         uint gid [[thread_position_in_grid]]) {
@@ -1604,7 +1611,7 @@ struct ShaderLibrary {
     };
 
     vertex LabelVertexOut label_vertex(constant LabelData& label [[buffer(0)]],
-                                        constant Uniforms& uniforms [[buffer(1)]]) {
+                                        constant Uniforms &uniforms [[buffer(1)]]) {
         LabelVertexOut out;
         float4 worldPos = float4(label.position, 1.0);
         float4 viewPos = uniforms.viewMatrix * worldPos;
@@ -1640,9 +1647,9 @@ struct ShaderLibrary {
 
     // === CONSTELLATION LINE SHADERS ===
 
-    struct ConstellationLineVertexIn {
-        float3 position;
-        float4 color;
+    struct ConstellationVertexIn {
+        float4 position [[attribute(0)]];
+        float4 color [[attribute(1)]];
     };
 
     struct ConstellationLineVertexOut {
@@ -1650,10 +1657,10 @@ struct ShaderLibrary {
         float4 color;
     };
 
-    vertex ConstellationLineVertexOut constellation_line_vertex(ConstellationLineVertexIn in [[stage_in]],
-                                                                  constant Uniforms& uniforms [[buffer(1)]]) {
+    vertex ConstellationLineVertexOut constellation_line_vertex(ConstellationVertexIn in [[stage_in]],
+                                                                  constant Uniforms &uniforms [[buffer(1)]]) {
         ConstellationLineVertexOut out;
-        float4 worldPos = uniforms.modelMatrix * float4(in.position, 1.0);
+        float4 worldPos = uniforms.modelMatrix * in.position;
         float4 viewPos = uniforms.viewMatrix * worldPos;
         out.position = uniforms.projectionMatrix * viewPos;
         out.color = in.color;
@@ -1684,7 +1691,7 @@ struct ShaderLibrary {
 
     vertex DeepSkyVertexOut deep_sky_vertex(uint vid [[vertex_id]],
                                               constant DeepSkySpriteData* sprites [[buffer(0)]],
-                                              constant Uniforms& uniforms [[buffer(1)]]) {
+                                              constant Uniforms &uniforms [[buffer(1)]]) {
         DeepSkyVertexOut out;
         DeepSkySpriteData sprite = sprites[vid];
         float4 worldPos = float4(sprite.position, 1.0);

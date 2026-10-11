@@ -64,7 +64,8 @@ class SkyboxRenderer {
             var state: UInt64
             mutating func next() -> Float {
                 state = state &* 6364136223846793005 &+ 1442695040888963407
-                return Float(Int64(state) % 1_000_000) / 1_000_000.0
+                let v = Int32(truncatingIfNeeded: state) % 1_000_000
+                return Float(v) / 1_000_000.0
             }
         }
 
