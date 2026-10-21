@@ -55,44 +55,10 @@ class AppCoordinator: ObservableObject {
             }
         }
         
-        // 3. Load HYG stars (background)
-        let hygURL = DatasetRegistry.shared.localURL(for: "hyg-v3")
-        Task.detached(priority: .background) {
-            guard let url = hygURL else { return }
-            let stars = (try? HYGParser().parse(csvURL: url)) ?? []
-            await MainActor.run {
-                AppCoordinator.shared.hygStars = stars
-                EventSystem.post(.hygStarsLoaded)
-            }
-        }
-        
-        // 4. Load TLEs (background)
-        let tleURLs = ["tle-stations", "tle-active"].compactMap { DatasetRegistry.shared.localURL(for: $0) }
-        Task.detached(priority: .background) {
-            var allTLEs: [TLERecord] = []
-            for url in tleURLs {
-                guard let str = try? String(contentsOf: url) else { continue }
-                let parsed = (try? TLEParser().parse(tleString: str)) ?? []
-                allTLEs.append(contentsOf: parsed)
-            }
-            var seen = Set<Int>()
-            let unique = allTLEs.filter { seen.insert($0.noradID).inserted }
-            await MainActor.run {
-                AppCoordinator.shared.satellites = unique
-                EventSystem.post(.tlesLoaded)
-            }
-        }
-        
-        // 5. Load NGC catalog (background)
-        let ngcURL = DatasetRegistry.shared.localURL(for: "opengcn")
-        Task.detached(priority: .background) {
-            guard let url = ngcURL else { return }
-            let objects = (try? NGCParser().parse(csvURL: url)) ?? []
-            await MainActor.run {
-                AppCoordinator.shared.deepSkyObjects = objects
-                EventSystem.post(.ngcLoaded)
-            }
-        }
+        // 3-5. Load whatever catalogues are already on disk (background); the rest load as they download
+        loadDataset(id: "hyg-v3")
+        loadDataset(id: "tle-stations")
+        loadDataset(id: "opengcn")
         
         // 6. Data load listeners handle search index rebuilding automatically
         // 7. Start storage monitor
@@ -127,6 +93,50 @@ class AppCoordinator: ObservableObject {
         
         // 13. Post app ready
         EventSystem.post(.appReady)
+    }
+    
+    /// Parses a downloaded catalogue off the main thread and posts the matching "loaded" event.
+    func loadDataset(id: String) {
+        let registry = DatasetRegistry.shared
+        switch id {
+        case "hyg-v3":
+            guard let url = registry.localURL(for: id) else { return }
+            Task.detached(priority: .background) {
+                let stars = (try? HYGParser().parse(csvURL: url)) ?? []
+                await MainActor.run {
+                    AppCoordinator.shared.hygStars = stars
+                    EventSystem.post(.hygStarsLoaded)
+                }
+            }
+        case "tle-stations", "tle-active":
+            let tleURLs = ["tle-stations", "tle-active"].compactMap { registry.localURL(for: $0) }
+            guard !tleURLs.isEmpty else { return }
+            Task.detached(priority: .background) {
+                var allTLEs: [TLERecord] = []
+                for url in tleURLs {
+                    guard let str = try? String(contentsOf: url, encoding: .utf8) else { continue }
+                    let parsed = (try? TLEParser().parse(tleString: str)) ?? []
+                    allTLEs.append(contentsOf: parsed)
+                }
+                var seen = Set<Int>()
+                let unique = allTLEs.filter { seen.insert($0.noradID).inserted }
+                await MainActor.run {
+                    AppCoordinator.shared.satellites = unique
+                    EventSystem.post(.tlesLoaded)
+                }
+            }
+        case "opengcn":
+            guard let url = registry.localURL(for: id) else { return }
+            Task.detached(priority: .background) {
+                let objects = (try? NGCParser().parse(csvURL: url)) ?? []
+                await MainActor.run {
+                    AppCoordinator.shared.deepSkyObjects = objects
+                    EventSystem.post(.ngcLoaded)
+                }
+            }
+        default:
+            break
+        }
     }
     
     private func setupDataLoadListeners() {
@@ -195,8 +205,10 @@ class AppCoordinator: ObservableObject {
         NotificationCenter.default.publisher(for: .datasetDownloaded)
             .receive(on: RunLoop.main)
             .sink { [weak self] notification in
-                let info = notification.userInfo?["id"] as? String ?? "Dataset"
-                self?.alerts.show(title: "Download Complete", message: "\(info) is ready.", severity: .info, autoDismiss: 5.0)
+                let id = notification.userInfo?["id"] as? String ?? "Dataset"
+                let name = DatasetRegistry.shared.datasets[id]?.name ?? id
+                self?.alerts.show(title: "Download Complete", message: "\(name) is ready.", severity: .info, autoDismiss: 5.0)
+                self?.loadDataset(id: id)
             }
             .store(in: &cancellables)
     }
