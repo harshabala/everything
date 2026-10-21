@@ -1741,6 +1741,7 @@ class Renderer: NSObject, MTKViewDelegate {
     var camera: Camera
     var uniforms: Uniforms
     var lastFrameTime: TimeInterval
+    var pendingScreenshotURL: URL?
     var startTime: TimeInterval
     var starRenderer: StarRenderer
     var spatialEngine: SpatialEngine?
@@ -1865,6 +1866,7 @@ class Renderer: NSObject, MTKViewDelegate {
         startTime = CACurrentMediaTime()
 
         super.init()
+        setupScreenshotHandling()
 
         camera.lookAt(target: .zero)
         inputHandler.cameraToFlyTo = { [weak self] name, pos in
@@ -1979,6 +1981,7 @@ class Renderer: NSObject, MTKViewDelegate {
             overlayEncoder.endEncoding()
         }
 
+        encodeScreenshotIfRequested(commandBuffer: commandBuffer, texture: drawable.texture)
         commandBuffer.present(drawable)
         commandBuffer.commit()
     }

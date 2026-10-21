@@ -180,16 +180,16 @@ class RingRenderer {
 
         encoder.setRenderPipelineState(pipeline)
         encoder.setVertexBuffer(mesh.vertexBuffer, offset: 0, index: 0)
-        encoder.setVertexBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 1)
+        encoder.setVertexBytes(&uniformsData, length: MemoryLayout<Uniforms>.stride, index: 1)
 
-        encoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 0)
+        encoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.stride, index: 0)
 
         var sunDir = sunPosition
         var planetPos = planetPosition
         encoder.setFragmentBytes(&sunDir, length: MemoryLayout<SIMD3<Float>>.stride, index: 2)
         encoder.setFragmentBytes(&planetPos, length: MemoryLayout<SIMD3<Float>>.stride, index: 3)
         var planetRadiusValue = planetRadius
-        encoder.setFragmentBytes(&planetRadiusValue, length: MemoryLayout<Float>.size, index: 4)
+        encoder.setFragmentBytes(&planetRadiusValue, length: MemoryLayout<Float>.stride, index: 4)
 
         if let texture = ringTexture {
             encoder.setFragmentTexture(texture, index: 0)

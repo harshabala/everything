@@ -113,7 +113,7 @@ class OrbitRenderer {
 
         encoder.setRenderPipelineState(pipeline)
         encoder.setVertexBuffer(vertexBuffer, offset: 0, index: 0)
-        encoder.setVertexBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 1)
+        encoder.setVertexBytes(&uniformsData, length: MemoryLayout<Uniforms>.stride, index: 1)
 
         encoder.drawPrimitives(type: .line, vertexStart: 0, vertexCount: positions.count)
     }

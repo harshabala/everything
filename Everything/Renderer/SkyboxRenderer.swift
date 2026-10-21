@@ -131,7 +131,7 @@ class SkyboxRenderer {
         encoder.setRenderPipelineState(pipeline)
         encoder.setDepthStencilState(depthStateLessEqual)
         encoder.setVertexBuffer(vertexBuffer, offset: 0, index: 0)
-        encoder.setVertexBytes(&skyboxUniforms, length: MemoryLayout<Uniforms>.size, index: 1)
+        encoder.setVertexBytes(&skyboxUniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
 
         if let cubeTexture = cubeTexture {
             encoder.setFragmentTexture(cubeTexture, index: 0)

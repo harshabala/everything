@@ -134,7 +134,7 @@ class PostProcessRenderer {
         let brightPass = makeRenderPassDescriptor(target: brightnessTexture, clearColor: MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1))
         guard let brightEncoder = commandBuffer.makeRenderCommandEncoder(descriptor: brightPass) else { return nil }
         brightEncoder.setRenderPipelineState(brightnessExtractPipeline)
-        brightEncoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 0)
+        brightEncoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.stride, index: 0)
         brightEncoder.setFragmentTexture(sourceTexture, index: 0)
         brightEncoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)
         brightEncoder.endEncoding()
@@ -146,8 +146,8 @@ class PostProcessRenderer {
             let passDesc = makeRenderPassDescriptor(target: output)
             guard let encoder = commandBuffer.makeRenderCommandEncoder(descriptor: passDesc) else { return }
             encoder.setRenderPipelineState(gaussianBlurPipeline)
-            encoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 0)
-            encoder.setFragmentBytes(&blurRadius, length: MemoryLayout<Float>.size, index: 1)
+            encoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.stride, index: 0)
+            encoder.setFragmentBytes(&blurRadius, length: MemoryLayout<Float>.stride, index: 1)
             encoder.setFragmentBytes(&blurDir, length: MemoryLayout<SIMD2<Float>>.size, index: 2)
             encoder.setFragmentTexture(input, index: 0)
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)
@@ -171,8 +171,8 @@ class PostProcessRenderer {
         var anamorphicRadius: Float = 128.0
         guard let anamorphicEncoder = commandBuffer.makeRenderCommandEncoder(descriptor: anamorphicPass) else { return nil }
         anamorphicEncoder.setRenderPipelineState(anamorphicBlurPipeline)
-        anamorphicEncoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 0)
-        anamorphicEncoder.setFragmentBytes(&anamorphicRadius, length: MemoryLayout<Float>.size, index: 1)
+        anamorphicEncoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.stride, index: 0)
+        anamorphicEncoder.setFragmentBytes(&anamorphicRadius, length: MemoryLayout<Float>.stride, index: 1)
         anamorphicEncoder.setFragmentTexture(brightnessTexture, index: 0)
         anamorphicEncoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)
         anamorphicEncoder.endEncoding()
@@ -181,7 +181,7 @@ class PostProcessRenderer {
         let compositePassDesc = makeRenderPassDescriptor(target: compositeTexture)
         guard let compositeEncoder = commandBuffer.makeRenderCommandEncoder(descriptor: compositePassDesc) else { return nil }
         compositeEncoder.setRenderPipelineState(bloomCompositePipeline)
-        compositeEncoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 0)
+        compositeEncoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.stride, index: 0)
         compositeEncoder.setFragmentTexture(sourceTexture, index: 0)
         compositeEncoder.setFragmentTexture(blurTightResult, index: 1)
         compositeEncoder.setFragmentTexture(blurWideResult, index: 2)
@@ -203,7 +203,7 @@ class PostProcessRenderer {
               let encoder = commandBuffer.makeRenderCommandEncoder(descriptor: passDesc) else { return }
         var uniformsData = uniforms
         encoder.setRenderPipelineState(tonemapPipeline)
-        encoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 0)
+        encoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.stride, index: 0)
         encoder.setFragmentTexture(sourceTexture, index: 0)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)
         encoder.endEncoding()

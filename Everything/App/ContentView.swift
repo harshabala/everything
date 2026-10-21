@@ -35,7 +35,8 @@ struct ContentView: NSViewRepresentable {
         mtkView.colorPixelFormat = .bgra8Unorm_srgb
         mtkView.depthStencilPixelFormat = .depth32Float
         mtkView.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
-        mtkView.enableSetNeedsDisplay = true
+        mtkView.framebufferOnly = false // lets the renderer read back frames for screenshots
+        mtkView.enableSetNeedsDisplay = false // draw continuously at preferredFramesPerSecond; true only redraws on invalidation
         mtkView.isPaused = false
 
         let renderer = Renderer(metalView: mtkView)

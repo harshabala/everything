@@ -160,8 +160,8 @@ class AtmosphereRenderer {
         encoder.setCullMode(.front)
 
         encoder.setVertexBuffer(sphereMesh.vertexBuffer, offset: 0, index: 0)
-        encoder.setVertexBytes(&atmoUniforms, length: MemoryLayout<AtmosphereUniforms>.size, index: 1)
-        encoder.setFragmentBytes(&atmoUniforms, length: MemoryLayout<AtmosphereUniforms>.size, index: 0)
+        encoder.setVertexBytes(&atmoUniforms, length: MemoryLayout<AtmosphereUniforms>.stride, index: 1)
+        encoder.setFragmentBytes(&atmoUniforms, length: MemoryLayout<AtmosphereUniforms>.stride, index: 0)
 
         encoder.drawIndexedPrimitives(type: .triangle, indexCount: sphereMesh.indexCount, indexType: .uint32, indexBuffer: sphereMesh.indexBuffer, indexBufferOffset: 0)
 

@@ -311,16 +311,16 @@ class StarRenderer {
         if nearCount > 0, let nearBuffer = nearBuffer, let pipeline = pipelineState {
             encoder.setRenderPipelineState(pipeline)
             encoder.setVertexBuffer(nearBuffer, offset: 0, index: 0)
-            encoder.setVertexBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 1)
-            encoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 0)
+            encoder.setVertexBytes(&uniformsData, length: MemoryLayout<Uniforms>.stride, index: 1)
+            encoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.stride, index: 0)
             encoder.drawPrimitives(type: .point, vertexStart: 0, vertexCount: nearCount)
         }
         
         if mediumCount > 0, let mediumBuffer = mediumBuffer, let mediumPipeline = mediumPipeline {
             encoder.setRenderPipelineState(mediumPipeline)
             encoder.setVertexBuffer(mediumBuffer, offset: 0, index: 0)
-            encoder.setVertexBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 1)
-            encoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 0)
+            encoder.setVertexBytes(&uniformsData, length: MemoryLayout<Uniforms>.stride, index: 1)
+            encoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.stride, index: 0)
             encoder.drawPrimitives(type: .point, vertexStart: 0, vertexCount: mediumCount)
         }
     }
