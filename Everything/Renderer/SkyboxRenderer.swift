@@ -60,14 +60,6 @@ class SkyboxRenderer {
 
         var pixels = [Float16](repeating: 0, count: size * size * 4)
 
-        struct SeededRNG {
-            var state: UInt64
-            mutating func next() -> Float {
-                state = state &* 6364136223846793005 &+ 1442695040888963407
-                return Float(Int64(state) % 1_000_000) / 1_000_000.0
-            }
-        }
-
         let faceDirections: [(simd_float3, simd_float3, simd_float3)] = [
             (simd_float3(1, 0, 0), simd_float3(0, 1, 0), simd_float3(0, 0, -1)),
             (simd_float3(-1, 0, 0), simd_float3(0, 1, 0), simd_float3(0, 0, 1)),
@@ -146,5 +138,15 @@ class SkyboxRenderer {
         }
 
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 36)
+    }
+}
+
+/// Deterministic LCG for the procedural skybox. Returns values in [0, 1).
+struct SeededRNG {
+    var state: UInt64
+    mutating func next() -> Float {
+        state = state &* 6364136223846793005 &+ 1442695040888963407
+        // Use the unsigned value: converting to Int64 traps once the top bit is set.
+        return Float(state % 1_000_000) / 1_000_000.0
     }
 }
