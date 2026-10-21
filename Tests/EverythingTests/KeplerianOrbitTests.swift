@@ -1,48 +1,49 @@
-import XCTest
+import Testing
+import Foundation
 import simd
 @testable import Everything
 
-final class KeplerianOrbitTests: XCTestCase {
+struct KeplerianOrbitTests {
     
-    func testInstantiation() {
+    @Test func testInstantiation() {
         let orbit = KeplerianOrbit()
-        XCTAssertNotNil(orbit)
+        #expect(orbit != nil)
     }
     
-    func testJupiterElements() {
+    @Test func testJupiterElements() {
         let jupiter = KeplerianOrbit.jupiter
-        XCTAssertGreaterThan(jupiter.semiMajorAxis, 0)
-        XCTAssertGreaterThanOrEqual(jupiter.eccentricity, 0)
-        XCTAssertLessThan(jupiter.eccentricity, 1)
+        #expect(jupiter.semiMajorAxis > 0)
+        #expect(jupiter.eccentricity >= 0)
+        #expect(jupiter.eccentricity < 1)
     }
     
-    func testAllPlanetsCount() {
+    @Test func testAllPlanetsCount() {
         let planets = KeplerianOrbit.allPlanets
-        XCTAssertEqual(planets.count, 9)
+        #expect(planets.count == 9)
     }
     
-    func testPosition() {
+    @Test func testPosition() {
         let orbit = KeplerianOrbit()
         let jupiter = KeplerianOrbit.jupiter
         let pos = orbit.position(elements: jupiter, at: 2451545.0)
-        XCTAssertNotEqual(pos, SIMD3<Double>.zero)
+        #expect(pos != SIMD3<Double>.zero)
     }
     
-    func testOrbitPath() {
+    @Test func testOrbitPath() {
         let orbit = KeplerianOrbit()
         let jupiter = KeplerianOrbit.jupiter
         let path = orbit.orbitPath(elements: jupiter, numPoints: 100)
-        XCTAssertEqual(path.count, 100)
+        #expect(path.count == 100)
     }
     
-    func testSolveKeplerEquation() {
+    @Test func testSolveKeplerEquation() {
         let orbit = KeplerianOrbit()
         let E = orbit.solveKeplerEquation(M: .pi / 4, e: 0.05)
-        XCTAssertGreaterThan(E, 0)
+        #expect(E > 0)
     }
     
-    func testOrbitalPeriod() {
+    @Test func testOrbitalPeriod() {
         let jupiter = KeplerianOrbit.jupiter
-        XCTAssertGreaterThan(jupiter.orbitalPeriod, 0)
+        #expect(jupiter.orbitalPeriod > 0)
     }
 }

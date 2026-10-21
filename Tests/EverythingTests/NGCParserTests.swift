@@ -1,20 +1,21 @@
-import XCTest
+import Testing
+import Foundation
 import simd
 @testable import Everything
 
-final class NGCParserTests: XCTestCase {
+struct NGCParserTests {
     
-    func testInstantiation() {
+    @Test func testInstantiation() {
         let parser = NGCParser()
-        XCTAssertNotNil(parser)
+        #expect(parser != nil)
     }
     
-    func testParseInvalidURL() {
+    @Test func testParseInvalidURL() {
         let parser = NGCParser()
-        XCTAssertThrowsError(try parser.parse(csvURL: URL(fileURLWithPath: "/nonexistent/ngc.csv")))
+        #expect(throws: (any Error).self) { try parser.parse(csvURL: URL(fileURLWithPath: "/nonexistent/ngc.csv")) }
     }
     
-    func testNGCObjectPosition() {
+    @Test func testNGCObjectPosition() {
         let obj = NGCObject(
             id: "M31",
             type: .galaxy,
@@ -26,12 +27,12 @@ final class NGCParserTests: XCTestCase {
             commonName: "Andromeda"
         )
         
-        XCTAssertNotEqual(obj.position, SIMD3<Double>.zero)
+        #expect(obj.position != SIMD3<Double>.zero)
     }
     
-    func testDeepSkyTypes() {
-        XCTAssertEqual(NGCObject.DeepSkyType.galaxy.rawValue, "G")
-        XCTAssertEqual(NGCObject.DeepSkyType.nebula.rawValue, "Nb")
-        XCTAssertEqual(NGCObject.DeepSkyType.cluster.rawValue, "C")
+    @Test func testDeepSkyTypes() {
+        #expect(NGCObject.DeepSkyType.galaxy.rawValue == "G")
+        #expect(NGCObject.DeepSkyType.nebula.rawValue == "Nb")
+        #expect(NGCObject.DeepSkyType.cluster.rawValue == "C")
     }
 }

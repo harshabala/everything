@@ -1,15 +1,16 @@
-import XCTest
+import Testing
+import Foundation
 import simd
 @testable import Everything
 
-final class NBodySimulatorTests: XCTestCase {
+struct NBodySimulatorTests {
     
-    func testInstantiation() {
+    @Test func testInstantiation() {
         let sim = NBodySimulator()
-        XCTAssertNotNil(sim)
+        #expect(sim != nil)
     }
     
-    func testAddBody() {
+    @Test func testAddBody() {
         let sim = NBodySimulator()
         let id = sim.addBody(
             name: "TestBody",
@@ -19,11 +20,11 @@ final class NBodySimulatorTests: XCTestCase {
             velocity: SIMD3<Double>(0, 29780, 0),
             color: SIMD4<Float>(1, 1, 1, 1)
         )
-        XCTAssertNotNil(id)
-        XCTAssertEqual(sim.bodies.count, 1)
+        #expect(id != nil)
+        #expect(sim.bodies.count == 1)
     }
     
-    func testStep() {
+    @Test func testStep() {
         let sim = NBodySimulator()
         _ = sim.addBody(
             name: "Earth",
@@ -36,10 +37,10 @@ final class NBodySimulatorTests: XCTestCase {
         
         let initialPos = sim.bodies[0].position
         sim.step(dt: 3600)
-        XCTAssertNotEqual(sim.bodies[0].position, initialPos)
+        #expect(sim.bodies[0].position != initialPos)
     }
     
-    func testTotalEnergy() {
+    @Test func testTotalEnergy() {
         let sim = NBodySimulator()
         _ = sim.addBody(
             name: "Earth",
@@ -51,10 +52,10 @@ final class NBodySimulatorTests: XCTestCase {
         )
         
         let energy = sim.computeTotalEnergy()
-        XCTAssertNotEqual(energy, 0)
+        #expect(energy != 0)
     }
     
-    func testRemoveBody() {
+    @Test func testRemoveBody() {
         let sim = NBodySimulator()
         let id = sim.addBody(
             name: "TestBody",
@@ -65,8 +66,8 @@ final class NBodySimulatorTests: XCTestCase {
             color: SIMD4<Float>(1, 1, 1, 1)
         )
         
-        XCTAssertEqual(sim.bodies.count, 1)
+        #expect(sim.bodies.count == 1)
         sim.removeBody(id: id)
-        XCTAssertEqual(sim.bodies.count, 0)
+        #expect(sim.bodies.count == 0)
     }
 }

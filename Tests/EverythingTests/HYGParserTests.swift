@@ -1,20 +1,21 @@
-import XCTest
+import Testing
+import Foundation
 import simd
 @testable import Everything
 
-final class HYGParserTests: XCTestCase {
+struct HYGParserTests {
     
-    func testInstantiation() {
+    @Test func testInstantiation() {
         let parser = HYGParser()
-        XCTAssertNotNil(parser)
+        #expect(parser != nil)
     }
     
-    func testParseInvalidURL() {
+    @Test func testParseInvalidURL() {
         let parser = HYGParser()
-        XCTAssertThrowsError(try parser.parse(csvURL: URL(fileURLWithPath: "/nonexistent/file.csv")))
+        #expect(throws: (any Error).self) { try parser.parse(csvURL: URL(fileURLWithPath: "/nonexistent/file.csv")) }
     }
     
-    func testHYGStarProperties() {
+    @Test func testHYGStarProperties() {
         let star = HYGStar(
             id: 1,
             hip: 1234,
@@ -37,13 +38,13 @@ final class HYGParserTests: XCTestCase {
             vx: 0.0, vy: 0.0, vz: 0.0
         )
         
-        XCTAssertEqual(star.properName, "TestStar")
-        XCTAssertEqual(star.displayName, "TestStar")
-        XCTAssertNotEqual(star.position, SIMD3<Double>.zero)
-        XCTAssertGreaterThan(star.temperature, 0)
+        #expect(star.properName == "TestStar")
+        #expect(star.displayName == "TestStar")
+        #expect(star.position != SIMD3<Double>.zero)
+        #expect(star.temperature > 0)
     }
     
-    func testSpectralTemperature() {
+    @Test func testSpectralTemperature() {
         let starO = HYGStar(
             id: 1, hip: nil, hd: nil, hr: nil, gl: nil, bf: nil, properName: nil,
             ra: 0, dec: 0, distance: 100, pmra: 0, pmdec: 0, rv: nil,
@@ -51,6 +52,6 @@ final class HYGParserTests: XCTestCase {
             x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0
         )
         
-        XCTAssertGreaterThan(starO.temperature, 30000)
+        #expect(starO.temperature > 30000)
     }
 }

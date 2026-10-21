@@ -1,27 +1,28 @@
-import XCTest
+import Testing
+import Foundation
 import simd
 @testable import Everything
 
-final class OrbitRenderingTests: XCTestCase {
+struct OrbitRenderingTests {
     
-    func testOrbitPathGeneration() {
+    @Test func testOrbitPathGeneration() {
         let orbit = KeplerianOrbit()
         
         guard let earthElements = KeplerianOrbit.allPlanets.first else {
-            XCTFail("No planets available")
+            Issue.record("No planets available")
             return
         }
         
         let path = orbit.orbitPath(elements: earthElements, numPoints: 360)
-        XCTAssertEqual(path.count, 360, "Should generate 360 orbit points")
+        #expect(path.count == 360, "Should generate 360 orbit points")
         
         let first = path[0]
         let last = path[path.count - 1]
         let closed = simd_distance(first, last) / simd_length(first)
-        XCTAssertLessThan(closed, 0.05, "Orbit path should be closed (within 5% relative distance)")
+        #expect(closed < 0.05, "Orbit path should be closed (within 5% relative distance)")
     }
     
-    func testPlanetPositionsAreDiverse() {
+    @Test func testPlanetPositionsAreDiverse() {
         let orbit = KeplerianOrbit()
         let jd = 2460400.0
         
@@ -32,6 +33,6 @@ final class OrbitRenderingTests: XCTestCase {
         }
         
         let unique = Set(positions)
-        XCTAssertEqual(unique.count, positions.count, "All planets should have unique distances")
+        #expect(unique.count == positions.count, "All planets should have unique distances")
     }
 }

@@ -1,15 +1,16 @@
-import XCTest
+import Testing
+import Foundation
 import simd
 @testable import Everything
 
-final class SGP4Tests: XCTestCase {
+struct SGP4Tests {
     
-    func testInstantiation() {
+    @Test func testInstantiation() {
         let propagator = SGP4Propagator()
-        XCTAssertNotNil(propagator)
+        #expect(propagator != nil)
     }
     
-    func testInitializeWithTLE() {
+    @Test func testInitializeWithTLE() {
         let propagator = SGP4Propagator()
         
         let tle = TLERecord(
@@ -37,10 +38,10 @@ final class SGP4Tests: XCTestCase {
         )
         
         let state = propagator.initialize(tle: tle)
-        XCTAssertEqual(state.tle.noradID, 25544)
+        #expect(state.tle.noradID == 25544)
     }
     
-    func testPropagate() {
+    @Test func testPropagate() {
         let propagator = SGP4Propagator()
         
         let tle = TLERecord(
@@ -69,17 +70,17 @@ final class SGP4Tests: XCTestCase {
         
         let state = propagator.initialize(tle: tle)
         guard let result = propagator.propagate(state: state, tle: tle, minutesSinceEpoch: 60.0) else {
-            XCTFail("Propagate returned nil")
+            Issue.record("Propagate returned nil")
             return
         }
         
-        XCTAssertNotEqual(result.position, SIMD3<Double>.zero)
-        XCTAssertNotEqual(result.velocity, SIMD3<Double>.zero)
+        #expect(result.position != SIMD3<Double>.zero)
+        #expect(result.velocity != SIMD3<Double>.zero)
     }
     
-    func testJulianDate() {
+    @Test func testJulianDate() {
         let propagator = SGP4Propagator()
         let jd = propagator.julianDate(from: Date(timeIntervalSince1970: 0))
-        XCTAssertGreaterThan(jd, 0)
+        #expect(jd > 0)
     }
 }

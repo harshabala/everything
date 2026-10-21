@@ -1,15 +1,16 @@
-import XCTest
+import Testing
+import Foundation
 import simd
 @testable import Everything
 
-final class TLEParserTests: XCTestCase {
+struct TLEParserTests {
     
-    func testInstantiation() {
+    @Test func testInstantiation() {
         let parser = TLEParser()
-        XCTAssertNotNil(parser)
+        #expect(parser != nil)
     }
     
-    func testParseTLEString() throws {
+    @Test func testParseTLEString() throws {
         let parser = TLEParser()
         
         let tleString = """
@@ -19,10 +20,10 @@ final class TLEParserTests: XCTestCase {
         """
         
         let records = try parser.parse(tleString: tleString)
-        XCTAssertGreaterThanOrEqual(records.count, 1)
+        #expect(records.count >= 1)
     }
     
-    func testOrbitalPeriod() {
+    @Test func testOrbitalPeriod() {
         let tle = TLERecord(
             name: "TEST",
             noradID: 25544,
@@ -47,10 +48,10 @@ final class TLEParserTests: XCTestCase {
             checksum2: 0
         )
         
-        XCTAssertGreaterThan(tle.orbitalPeriod, 0)
+        #expect(tle.orbitalPeriod > 0)
     }
     
-    func testOrbitType() {
+    @Test func testOrbitType() {
         let tle = TLERecord(
             name: "TEST",
             noradID: 25544,
@@ -75,6 +76,6 @@ final class TLEParserTests: XCTestCase {
             checksum2: 0
         )
         
-        XCTAssertNotNil(tle.orbitType)
+        #expect(tle.orbitType != nil)
     }
 }

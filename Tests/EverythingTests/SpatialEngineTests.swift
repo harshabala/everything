@@ -1,34 +1,35 @@
-import XCTest
+import Testing
+import Foundation
 import simd
 @testable import Everything
 
-final class SpatialEngineTests: XCTestCase {
+struct SpatialEngineTests {
     
-    func testInstantiation() {
+    @Test func testInstantiation() {
         let engine = SpatialEngine()
-        XCTAssertNotNil(engine)
+        #expect(engine != nil)
     }
     
-    func testInsert() {
+    @Test func testInsert() {
         let engine = SpatialEngine()
         engine.insert(
             position: SIMD3<Double>(1e12, 0, 0),
             radius: 1e9,
             type: .planet
         )
-        XCTAssertEqual(engine.allObjects.count, 1)
+        #expect(engine.allObjects.count == 1)
     }
     
-    func testClear() {
+    @Test func testClear() {
         let engine = SpatialEngine()
         engine.insert(position: SIMD3<Double>.zero, radius: 1, type: .star)
         engine.insert(position: SIMD3<Double>(1e11, 0, 0), radius: 1e9, type: .planet)
         
         engine.clear()
-        XCTAssertEqual(engine.allObjects.count, 0)
+        #expect(engine.allObjects.count == 0)
     }
     
-    func testNearestObjects() {
+    @Test func testNearestObjects() {
         let engine = SpatialEngine()
         engine.insert(position: SIMD3<Double>(1e11, 0, 0), radius: 1e9, type: .planet)
         engine.insert(position: SIMD3<Double>(2e11, 0, 0), radius: 1e9, type: .planet)
@@ -39,10 +40,10 @@ final class SpatialEngineTests: XCTestCase {
             maxCount: 2,
             maxDistance: 1e12
         )
-        XCTAssertLessThanOrEqual(nearest.count, 2)
+        #expect(nearest.count <= 2)
     }
     
-    func testIsSphereInFrustum() {
+    @Test func testIsSphereInFrustum() {
         let engine = SpatialEngine()
         let planes: [SIMD4<Double>] = [
             SIMD4<Double>(1, 0, 0, -1e-6),
@@ -58,14 +59,14 @@ final class SpatialEngineTests: XCTestCase {
             sphereRadius: 1e9,
             planes: planes
         )
-        XCTAssertTrue(result, "Origin sphere should be inside frustum with generous near planes")
+        #expect(result, "Origin sphere should be inside frustum with generous near planes")
     }
     
-    func testLODTier() {
+    @Test func testLODTier() {
         let engine = SpatialEngine()
         
-        XCTAssertEqual(engine.lodTier(for: 1e15), SpatialEngine.LODTier.near)
-        XCTAssertEqual(engine.lodTier(for: 1e18), SpatialEngine.LODTier.medium)
-        XCTAssertEqual(engine.lodTier(for: 1e20), SpatialEngine.LODTier.far)
+        #expect(engine.lodTier(for: 1e15) == SpatialEngine.LODTier.near)
+        #expect(engine.lodTier(for: 1e18) == SpatialEngine.LODTier.medium)
+        #expect(engine.lodTier(for: 1e20) == SpatialEngine.LODTier.far)
     }
 }
