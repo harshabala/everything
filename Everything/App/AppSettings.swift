@@ -5,7 +5,7 @@ enum TonemappingMode: String, Codable { case aces, reinhard, filmic, linear }
 enum StarLabelMode: String, Codable { case none, namedOnly, all }
 
 @MainActor
-class AppSettings: ObservableObject, Codable {
+class AppSettings: ObservableObject, @preconcurrency Codable {
     nonisolated(unsafe) private static var _shared: AppSettings = {
         if let stored = UserDefaults.standard.data(forKey: "appSettings"),
            let decoded = try? JSONDecoder().decode(AppSettings.self, from: stored) {
@@ -70,7 +70,6 @@ class AppSettings: ObservableObject, Codable {
     @Published var solarUpdateInterval: Double = 720.0 { didSet { save() } }
     @Published var tleUpdateInterval: Double = 86400.0 { didSet { save() } }
     @Published var offlineMode: Bool = false { didSet { save() } }
-    @Published var nasaAPIKey: String = "DEMO_KEY" { didSet { save() } }
     
     @Published var defaultTimeScale: Double = 1.0 { didSet { save() } }
     @Published var nBodyEnabled: Bool = false { didSet { save() } }
@@ -87,12 +86,13 @@ class AppSettings: ObservableObject, Codable {
         case starLabelMode, planetLabels, moonLabels, satelliteLabels, deepSkyLabels, constellationLines
         case orbitLines, orbitLineOpacity, eclipticEnabled, gridEnabled, scaleBarEnabled, fpsCounterEnabled
         case maxDiskBudget, autoDownloadStandard, liveDataEnabled, solarUpdateInterval, tleUpdateInterval
-        case offlineMode, nasaAPIKey, defaultTimeScale, nBodyEnabled, showTrails, trailLength
+        case offlineMode, defaultTimeScale, nBodyEnabled, showTrails, trailLength
     }
     
     private init() {}
     
-    required nonisolated init(from decoder: Decoder) throws {
+    // Isolated to the main actor via the @preconcurrency conformance; settings are only coded on main.
+    required init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         _qualityPreset = Published(wrappedValue: try c.decodeIfPresent(QualityPreset.self, forKey: .qualityPreset) ?? .high)
         _resolutionScale = Published(wrappedValue: try c.decodeIfPresent(Float.self, forKey: .resolutionScale) ?? 1.0)
@@ -146,7 +146,6 @@ class AppSettings: ObservableObject, Codable {
         _solarUpdateInterval = Published(wrappedValue: try c.decodeIfPresent(Double.self, forKey: .solarUpdateInterval) ?? 720.0)
         _tleUpdateInterval = Published(wrappedValue: try c.decodeIfPresent(Double.self, forKey: .tleUpdateInterval) ?? 86400.0)
         _offlineMode = Published(wrappedValue: try c.decodeIfPresent(Bool.self, forKey: .offlineMode) ?? false)
-        _nasaAPIKey = Published(wrappedValue: try c.decodeIfPresent(String.self, forKey: .nasaAPIKey) ?? "DEMO_KEY")
         
         _defaultTimeScale = Published(wrappedValue: try c.decodeIfPresent(Double.self, forKey: .defaultTimeScale) ?? 1.0)
         _nBodyEnabled = Published(wrappedValue: try c.decodeIfPresent(Bool.self, forKey: .nBodyEnabled) ?? false)
@@ -154,62 +153,59 @@ class AppSettings: ObservableObject, Codable {
         _trailLength = Published(wrappedValue: try c.decodeIfPresent(Int.self, forKey: .trailLength) ?? 200)
     }
     
-    nonisolated func encode(to encoder: Encoder) throws {
+    func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
-        Task { @MainActor in
-            try? c.encode(qualityPreset, forKey: .qualityPreset)
-            try? c.encode(resolutionScale, forKey: .resolutionScale)
-            try? c.encode(msaaSamples, forKey: .msaaSamples)
-            try? c.encode(vsyncEnabled, forKey: .vsyncEnabled)
-            try? c.encode(bloomEnabled, forKey: .bloomEnabled)
-            try? c.encode(bloomIntensity, forKey: .bloomIntensity)
-            try? c.encode(bloomTightRadius, forKey: .bloomTightRadius)
-            try? c.encode(bloomWideRadius, forKey: .bloomWideRadius)
-            try? c.encode(bloomUltraRadius, forKey: .bloomUltraRadius)
-            try? c.encode(anamorphicEnabled, forKey: .anamorphicEnabled)
-            try? c.encode(anamorphicIntensity, forKey: .anamorphicIntensity)
-            try? c.encode(lensFlareEnabled, forKey: .lensFlareEnabled)
-            try? c.encode(filmGrainEnabled, forKey: .filmGrainEnabled)
-            try? c.encode(filmGrainIntensity, forKey: .filmGrainIntensity)
-            try? c.encode(chromaticAberrationEnabled, forKey: .chromaticAberrationEnabled)
-            try? c.encode(chromaticAberrationIntensity, forKey: .chromaticAberrationIntensity)
-            try? c.encode(tonemappingMode, forKey: .tonemappingMode)
-            try? c.encode(starTwinkleEnabled, forKey: .starTwinkleEnabled)
-            try? c.encode(starTwinkleSpeed, forKey: .starTwinkleSpeed)
-            try? c.encode(atmosphereEnabled, forKey: .atmosphereEnabled)
-            try? c.encode(coronaEnabled, forKey: .coronaEnabled)
-            try? c.encode(granulationEnabled, forKey: .granulationEnabled)
-            try? c.encode(prominencesEnabled, forKey: .prominencesEnabled)
-            try? c.encode(fieldOfView, forKey: .fieldOfView)
-            try? c.encode(mouseSensitivity, forKey: .mouseSensitivity)
-            try? c.encode(scrollSensitivity, forKey: .scrollSensitivity)
-            try? c.encode(invertMouseY, forKey: .invertMouseY)
-            try? c.encode(smoothCamera, forKey: .smoothCamera)
-            try? c.encode(cameraSmoothing, forKey: .cameraSmoothing)
-            try? c.encode(starLabelMode, forKey: .starLabelMode)
-            try? c.encode(planetLabels, forKey: .planetLabels)
-            try? c.encode(moonLabels, forKey: .moonLabels)
-            try? c.encode(satelliteLabels, forKey: .satelliteLabels)
-            try? c.encode(deepSkyLabels, forKey: .deepSkyLabels)
-            try? c.encode(constellationLines, forKey: .constellationLines)
-            try? c.encode(orbitLines, forKey: .orbitLines)
-            try? c.encode(orbitLineOpacity, forKey: .orbitLineOpacity)
-            try? c.encode(eclipticEnabled, forKey: .eclipticEnabled)
-            try? c.encode(gridEnabled, forKey: .gridEnabled)
-            try? c.encode(scaleBarEnabled, forKey: .scaleBarEnabled)
-            try? c.encode(fpsCounterEnabled, forKey: .fpsCounterEnabled)
-            try? c.encode(maxDiskBudget, forKey: .maxDiskBudget)
-            try? c.encode(autoDownloadStandard, forKey: .autoDownloadStandard)
-            try? c.encode(liveDataEnabled, forKey: .liveDataEnabled)
-            try? c.encode(solarUpdateInterval, forKey: .solarUpdateInterval)
-            try? c.encode(tleUpdateInterval, forKey: .tleUpdateInterval)
-            try? c.encode(offlineMode, forKey: .offlineMode)
-            try? c.encode(nasaAPIKey, forKey: .nasaAPIKey)
-            try? c.encode(defaultTimeScale, forKey: .defaultTimeScale)
-            try? c.encode(nBodyEnabled, forKey: .nBodyEnabled)
-            try? c.encode(showTrails, forKey: .showTrails)
-            try? c.encode(trailLength, forKey: .trailLength)
-        }
+        try c.encode(qualityPreset, forKey: .qualityPreset)
+        try c.encode(resolutionScale, forKey: .resolutionScale)
+        try c.encode(msaaSamples, forKey: .msaaSamples)
+        try c.encode(vsyncEnabled, forKey: .vsyncEnabled)
+        try c.encode(bloomEnabled, forKey: .bloomEnabled)
+        try c.encode(bloomIntensity, forKey: .bloomIntensity)
+        try c.encode(bloomTightRadius, forKey: .bloomTightRadius)
+        try c.encode(bloomWideRadius, forKey: .bloomWideRadius)
+        try c.encode(bloomUltraRadius, forKey: .bloomUltraRadius)
+        try c.encode(anamorphicEnabled, forKey: .anamorphicEnabled)
+        try c.encode(anamorphicIntensity, forKey: .anamorphicIntensity)
+        try c.encode(lensFlareEnabled, forKey: .lensFlareEnabled)
+        try c.encode(filmGrainEnabled, forKey: .filmGrainEnabled)
+        try c.encode(filmGrainIntensity, forKey: .filmGrainIntensity)
+        try c.encode(chromaticAberrationEnabled, forKey: .chromaticAberrationEnabled)
+        try c.encode(chromaticAberrationIntensity, forKey: .chromaticAberrationIntensity)
+        try c.encode(tonemappingMode, forKey: .tonemappingMode)
+        try c.encode(starTwinkleEnabled, forKey: .starTwinkleEnabled)
+        try c.encode(starTwinkleSpeed, forKey: .starTwinkleSpeed)
+        try c.encode(atmosphereEnabled, forKey: .atmosphereEnabled)
+        try c.encode(coronaEnabled, forKey: .coronaEnabled)
+        try c.encode(granulationEnabled, forKey: .granulationEnabled)
+        try c.encode(prominencesEnabled, forKey: .prominencesEnabled)
+        try c.encode(fieldOfView, forKey: .fieldOfView)
+        try c.encode(mouseSensitivity, forKey: .mouseSensitivity)
+        try c.encode(scrollSensitivity, forKey: .scrollSensitivity)
+        try c.encode(invertMouseY, forKey: .invertMouseY)
+        try c.encode(smoothCamera, forKey: .smoothCamera)
+        try c.encode(cameraSmoothing, forKey: .cameraSmoothing)
+        try c.encode(starLabelMode, forKey: .starLabelMode)
+        try c.encode(planetLabels, forKey: .planetLabels)
+        try c.encode(moonLabels, forKey: .moonLabels)
+        try c.encode(satelliteLabels, forKey: .satelliteLabels)
+        try c.encode(deepSkyLabels, forKey: .deepSkyLabels)
+        try c.encode(constellationLines, forKey: .constellationLines)
+        try c.encode(orbitLines, forKey: .orbitLines)
+        try c.encode(orbitLineOpacity, forKey: .orbitLineOpacity)
+        try c.encode(eclipticEnabled, forKey: .eclipticEnabled)
+        try c.encode(gridEnabled, forKey: .gridEnabled)
+        try c.encode(scaleBarEnabled, forKey: .scaleBarEnabled)
+        try c.encode(fpsCounterEnabled, forKey: .fpsCounterEnabled)
+        try c.encode(maxDiskBudget, forKey: .maxDiskBudget)
+        try c.encode(autoDownloadStandard, forKey: .autoDownloadStandard)
+        try c.encode(liveDataEnabled, forKey: .liveDataEnabled)
+        try c.encode(solarUpdateInterval, forKey: .solarUpdateInterval)
+        try c.encode(tleUpdateInterval, forKey: .tleUpdateInterval)
+        try c.encode(offlineMode, forKey: .offlineMode)
+        try c.encode(defaultTimeScale, forKey: .defaultTimeScale)
+        try c.encode(nBodyEnabled, forKey: .nBodyEnabled)
+        try c.encode(showTrails, forKey: .showTrails)
+        try c.encode(trailLength, forKey: .trailLength)
     }
     
     func save() {

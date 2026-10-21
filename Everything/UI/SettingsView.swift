@@ -3,6 +3,9 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject var settings: AppSettings
     @EnvironmentObject var appState: AppState
+    /// Kept only in the Keychain (APIKeyManager), never in the UserDefaults-backed settings.
+    @State private var nasaAPIKey = ""
+    @State private var nasaKeyStatus: String?
     
     var body: some View {
         VStack(spacing: 0) {
@@ -94,10 +97,12 @@ struct SettingsView: View {
                         Toggle("Live Data Connections", isOn: $settings.liveDataEnabled)
                         Toggle("Auto-download Standard Datasets", isOn: $settings.autoDownloadStandard)
                         Toggle("Offline Mode", isOn: $settings.offlineMode)
-                        SecureField("NASA API Key", text: $settings.nasaAPIKey)
-                            .onSubmit {
-                                try? APIKeyManager.shared.setKey(settings.nasaAPIKey, for: .nasa)
-                            }
+                        SecureField("NASA API Key", text: $nasaAPIKey, prompt: Text("DEMO_KEY (rate-limited)"))
+                            .onSubmit(saveNASAKey)
+                            .help("Free key from api.nasa.gov. Stored in your Keychain. Press Return to save.")
+                        if let nasaKeyStatus {
+                            Text(nasaKeyStatus).font(.caption).foregroundColor(.secondary)
+                        }
                     }
                 }
                 .padding()
@@ -122,5 +127,21 @@ struct SettingsView: View {
         .frame(width: 560, height: 400)
         .background(.ultraThinMaterial)
         .cornerRadius(12)
+    }
+
+    private func saveNASAKey() {
+        let key = nasaAPIKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        do {
+            if key.isEmpty {
+                try APIKeyManager.shared.deleteKey(for: .nasa)
+                nasaKeyStatus = "Using DEMO_KEY."
+            } else {
+                try APIKeyManager.shared.setKey(key, for: .nasa)
+                nasaKeyStatus = "Saved to Keychain."
+            }
+            nasaAPIKey = ""
+        } catch {
+            nasaKeyStatus = "Could not save key: \(error.localizedDescription)"
+        }
     }
 }

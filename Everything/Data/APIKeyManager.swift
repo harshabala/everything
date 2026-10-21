@@ -33,7 +33,7 @@ class APIKeyManager {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrAccount as String: service.rawValue,
-            kSecReturnData as String: kCFBooleanTrue,
+            kSecReturnData as String: true,
             kSecMatchLimit as String: kSecMatchLimitOne
         ]
         
