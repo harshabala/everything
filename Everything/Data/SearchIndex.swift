@@ -88,7 +88,7 @@ class SearchIndex {
             let name = obj.commonName ?? obj.id
             newEntries.append(SearchEntry(
                 name: name,
-                alternateNames: obj.commonName != nil ? [obj.id] : [],
+                alternateNames: (obj.commonName != nil ? [obj.id] : []) + (obj.messier.map { ["M\($0)", "M \($0)"] } ?? []),
                 type: .deepSky,
                 id: "dso-\(obj.id)",
                 position: obj.position,
