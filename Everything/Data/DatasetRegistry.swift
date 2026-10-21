@@ -1,10 +1,10 @@
 import Foundation
 
-enum DataCategory: String, Codable, CaseIterable {
+enum DataCategory: String, Codable, CaseIterable, Sendable {
     case stars, planets, satellites, sun, deepSky, textures, user
 }
 
-enum DataPriority: Int, Codable, Comparable {
+enum DataPriority: Int, Codable, Comparable, Sendable {
     case essential = 0
     case standard = 1
     case optional = 2
@@ -14,7 +14,7 @@ enum DataPriority: Int, Codable, Comparable {
     }
 }
 
-struct DatasetInfo: Codable, Identifiable {
+struct DatasetInfo: Codable, Identifiable, Equatable, Sendable {
     let id: String
     let name: String
     let description: String
@@ -63,23 +63,43 @@ class DatasetRegistry: ObservableObject {
         registerDefaults()
     }
     
-    private func registerDefaults() {
-        let defaultSets = [
-            DatasetInfo(id: "hyg-v3", name: "HYG Star Catalog v3", description: "Standard stellar database.", category: .stars, priority: .essential, downloadURL: "https://example.com/hyg-v3.csv", mirrorURLs: [], sizeEstimateBytes: 4_000_000, sha256: nil, localFilename: "hyg-v3.csv", isDownloaded: false, isPinned: true, lastAccessed: nil, downloadedAt: nil, version: "3.0", readme: ""),
-            DatasetInfo(id: "opengcn", name: "OpenNGC Catalog", description: "Deep sky objects.", category: .deepSky, priority: .essential, downloadURL: "https://example.com/opengcn.csv", mirrorURLs: [], sizeEstimateBytes: 2_000_000, sha256: nil, localFilename: "opengcn.csv", isDownloaded: false, isPinned: true, lastAccessed: nil, downloadedAt: nil, version: "1.0", readme: ""),
-            DatasetInfo(id: "de440-planets", name: "JPL DE440 Ephemeris", description: "High-precision planetary orbits.", category: .planets, priority: .essential, downloadURL: "https://example.com/de440.bsp", mirrorURLs: [], sizeEstimateBytes: 31_000_000, sha256: nil, localFilename: "de440.bsp", isDownloaded: false, isPinned: true, lastAccessed: nil, downloadedAt: nil, version: "DE440", readme: ""),
-            DatasetInfo(id: "tle-stations", name: "Space Stations TLE", description: "ISS, Tiangong orbits.", category: .satellites, priority: .standard, downloadURL: "https://celestrak.com/NORAD/elements/stations.txt", mirrorURLs: [], sizeEstimateBytes: 5000, sha256: nil, localFilename: "tle-stations.txt", isDownloaded: false, isPinned: false, lastAccessed: nil, downloadedAt: nil, version: nil, readme: ""),
-            DatasetInfo(id: "tle-active", name: "Active Satellites", description: "All active satellites.", category: .satellites, priority: .standard, downloadURL: "https://celestrak.com/NORAD/elements/active.txt", mirrorURLs: [], sizeEstimateBytes: 500_000, sha256: nil, localFilename: "tle-active.txt", isDownloaded: false, isPinned: false, lastAccessed: nil, downloadedAt: nil, version: nil, readme: "")
-        ]
-        
-        var changed = false
-        for ds in defaultSets {
-            if datasets[ds.id] == nil {
-                datasets[ds.id] = ds
-                changed = true
+    /// Built-in catalogue. URLs are pinned to a fixed revision so the checksum stays valid.
+    nonisolated static let defaultDatasets: [DatasetInfo] = [
+        DatasetInfo(id: "hyg-v3", name: "HYG Star Catalog v4.1", description: "About 120,000 stars with positions, magnitudes and colours (astronexus/HYG-Database).", category: .stars, priority: .essential, downloadURL: "https://raw.githubusercontent.com/astronexus/HYG-Database/3bf37f4b2d5460e1278286320d1d62fab9b493c1/hyg/CURRENT/hygdata_v41.csv", mirrorURLs: [], sizeEstimateBytes: 33_932_548, sha256: "d9f69fd86bbf90a4e4d52b4c5c53eacfa6dfc0bfdef85bfd94f095e0bebe4ebd", localFilename: "hygdata_v41.csv", isDownloaded: false, isPinned: true, lastAccessed: nil, downloadedAt: nil, version: "4.1", readme: "CC BY-SA 4.0, David Nash / astronexus."),
+        DatasetInfo(id: "opengcn", name: "OpenNGC Catalog", description: "NGC and IC deep-sky objects (mattiaverga/OpenNGC).", category: .deepSky, priority: .essential, downloadURL: "https://raw.githubusercontent.com/mattiaverga/OpenNGC/v20260501/database_files/NGC.csv", mirrorURLs: [], sizeEstimateBytes: 3_876_288, sha256: "840fe0c9ee1332e551b2e722a0e92726cd7b157914a3d2177602832aadd3aa9e", localFilename: "OpenNGC-v20260501.csv", isDownloaded: false, isPinned: true, lastAccessed: nil, downloadedAt: nil, version: "v20260501", readme: "CC BY-SA 4.0, Mattia Verga."),
+        DatasetInfo(id: "de440-planets", name: "JPL DE440s Ephemeris", description: "High-precision planetary orbits. Not used yet: planet positions come from Keplerian elements.", category: .planets, priority: .optional, downloadURL: "https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440s.bsp", mirrorURLs: [], sizeEstimateBytes: 32_726_016, sha256: nil, localFilename: "de440s.bsp", isDownloaded: false, isPinned: false, lastAccessed: nil, downloadedAt: nil, version: "DE440s", readme: ""),
+        DatasetInfo(id: "tle-stations", name: "Space Stations TLE", description: "ISS, Tiangong orbits.", category: .satellites, priority: .standard, downloadURL: "https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&FORMAT=tle", mirrorURLs: [], sizeEstimateBytes: 5000, sha256: nil, localFilename: "tle-stations.txt", isDownloaded: false, isPinned: false, lastAccessed: nil, downloadedAt: nil, version: nil, readme: ""),
+        DatasetInfo(id: "tle-active", name: "Active Satellites", description: "All active satellites.", category: .satellites, priority: .standard, downloadURL: "https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=tle", mirrorURLs: [], sizeEstimateBytes: 2_500_000, sha256: nil, localFilename: "tle-active.txt", isDownloaded: false, isPinned: false, lastAccessed: nil, downloadedAt: nil, version: nil, readme: "")
+    ]
+
+    /// Applies the built-in catalogue to a persisted registry: catalogue fields (URL, checksum,
+    /// priority...) come from `defaults`, user state (pinned, access times) is kept, and a download
+    /// only stays valid when the local file name did not change.
+    nonisolated static func merged(persisted: [String: DatasetInfo], defaults: [DatasetInfo]) -> [String: DatasetInfo] {
+        var result = persisted
+        for def in defaults {
+            guard let old = persisted[def.id] else {
+                result[def.id] = def
+                continue
             }
+            var ds = def
+            ds.isPinned = old.isPinned
+            ds.lastAccessed = old.lastAccessed
+            if old.localFilename == def.localFilename {
+                ds.isDownloaded = old.isDownloaded
+                ds.downloadedAt = old.downloadedAt
+            }
+            result[def.id] = ds
         }
-        if changed { persist() }
+        return result
+    }
+
+    private func registerDefaults() {
+        let merged = Self.merged(persisted: datasets, defaults: Self.defaultDatasets)
+        if merged != datasets {
+            datasets = merged
+            persist()
+        }
     }
     
     func persist() {
