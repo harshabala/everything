@@ -38,15 +38,24 @@ struct ShaderLibrary {
     using namespace metal;
 
     typedef struct {
-        simd_float4x4 modelMatrix;
-        simd_float4x4 viewMatrix;
-        simd_float4x4 projectionMatrix;
-        simd_float4x4 normalMatrix;
+        float4x4 modelMatrix;
+        float4x4 viewMatrix;
+        float4x4 projectionMatrix;
+        float4x4 normalMatrix;
         float time;
         float exposure;
         float bloomIntensity;
         float starTwinkleSpeed;
     } Uniforms;
+
+    // Sphere-mesh vertex as written by CelestialBodyRenderer/SunRenderer/AtmosphereRenderer:
+    // 13 tightly packed floats (position, color, texCoord, normal), 52 bytes, read by vertex_id.
+    struct Vertex {
+        packed_float4 position;
+        packed_float4 color;
+        packed_float2 texCoord;
+        packed_float3 normal;
+    };
 
     typedef struct {
         float3 position;
@@ -308,13 +317,13 @@ struct ShaderLibrary {
                                                 constant CelestialBodyData &body [[buffer(2)]]) {
         CelestialVertexOut out;
         Vertex v = vertices[vid];
-        float4 worldPos = uniforms.modelMatrix * v.position;
+        float4 worldPos = uniforms.modelMatrix * float4(v.position);
         float4 viewPos = uniforms.viewMatrix * worldPos;
         float4 clipPos = uniforms.projectionMatrix * viewPos;
         out.position = clipPos;
         out.color = body.surfaceColor;
-        out.texCoord = v.texCoord;
-        out.normal = (uniforms.normalMatrix * float4(v.normal, 0.0)).xyz;
+        out.texCoord = float2(v.texCoord);
+        out.normal = (uniforms.normalMatrix * float4(float3(v.normal), 0.0)).xyz;
         out.worldPos = worldPos.xyz;
         float4 invView = uniforms.viewMatrix * float4(0, 0, 0, 1);
         out.viewDir = normalize(invView.xyz - worldPos.xyz);
@@ -399,12 +408,12 @@ struct ShaderLibrary {
                                                    constant AtmosphereUniforms &atmo [[buffer(1)]]) {
         AtmosphereVertexOut out;
         Vertex v = vertices[vid];
-        float4 worldPos = atmo.modelMatrix * v.position;
+        float4 worldPos = atmo.modelMatrix * float4(v.position);
         float4 viewPos = atmo.viewMatrix * worldPos;
         float4 clipPos = atmo.projectionMatrix * viewPos;
         out.position = clipPos;
         out.worldPos = worldPos.xyz;
-        out.normal = (atmo.normalMatrix * float4(v.normal, 0.0)).xyz;
+        out.normal = (atmo.normalMatrix * float4(float3(v.normal), 0.0)).xyz;
         out.viewDir = atmo.cameraPosition - worldPos.xyz;
         return out;
     }
@@ -549,7 +558,7 @@ struct ShaderLibrary {
         float amplitude = 0.5;
         float frequency = 1.0;
         for (int i = 0; i < 5; i++) {
-            value += amplitude * voronoi3D(p * frequency + time * 0.01, time).x;
+            value += amplitude * voronoi3D(p * frequency + time * 0.01, time);
             amplitude *= 0.5;
             frequency *= 2.0;
         }
@@ -562,12 +571,12 @@ struct ShaderLibrary {
                                                     constant SunSurfaceFragmentUniforms &sunData [[buffer(2)]]) {
         SunSurfaceVertexOut out;
         Vertex v = vertices[vid];
-        float4 worldPos = uniforms.modelMatrix * v.position;
+        float4 worldPos = uniforms.modelMatrix * float4(v.position);
         float4 viewPos = uniforms.viewMatrix * worldPos;
         float4 clipPos = uniforms.projectionMatrix * viewPos;
         out.position = clipPos;
         out.worldPos = worldPos.xyz;
-        out.normal = (uniforms.normalMatrix * float4(v.normal, 0.0)).xyz;
+        out.normal = (uniforms.normalMatrix * float4(float3(v.normal), 0.0)).xyz;
         out.texCoord = v.texCoord;
         float3 camPos = float3(uniforms.viewMatrix[3].x, uniforms.viewMatrix[3].y, uniforms.viewMatrix[3].z);
         float4 invView = uniforms.viewMatrix * float4(0, 0, 0, 1);
@@ -635,12 +644,12 @@ struct ShaderLibrary {
                                                       constant SunSurfaceFragmentUniforms &sunData [[buffer(2)]]) {
         SunSurfaceVertexOut out;
         Vertex v = vertices[vid];
-        float4 worldPos = uniforms.modelMatrix * v.position;
+        float4 worldPos = uniforms.modelMatrix * float4(v.position);
         float4 viewPos = uniforms.viewMatrix * worldPos;
         float4 clipPos = uniforms.projectionMatrix * viewPos;
         out.position = clipPos;
         out.worldPos = worldPos.xyz;
-        out.normal = (uniforms.normalMatrix * float4(v.normal, 0.0)).xyz;
+        out.normal = (uniforms.normalMatrix * float4(float3(v.normal), 0.0)).xyz;
         out.texCoord = v.texCoord;
         float4 invView = uniforms.viewMatrix * float4(0, 0, 0, 1);
         out.viewDir = normalize(worldPos.xyz - invView.xyz);
@@ -666,6 +675,18 @@ struct ShaderLibrary {
     }
 
     // Corona raymarching pass
+    typedef struct {
+        float4x4 viewMatrix;
+        float4x4 projectionMatrix;
+        float4x4 invProjection;
+        float3 sunPosition;
+        float sunRadius;
+        float coronaIntensity;
+        float time;
+        float pad0;
+        float pad1;
+    } CoronaUniforms;
+
     struct CoronaVertexOut {
         float4 position [[position]];
         float2 texCoord;
@@ -686,18 +707,6 @@ struct ShaderLibrary {
         out.texCoord = uvs[vid];
         return out;
     }
-
-    typedef struct {
-        float4x4 viewMatrix;
-        float4x4 projectionMatrix;
-        float4x4 invProjection;
-        float3 sunPosition;
-        float sunRadius;
-        float coronaIntensity;
-        float time;
-        float pad0;
-        float pad1;
-    } CoronaUniforms;
 
     float coronaFbm(float3 p, float time) {
         float value = 0.0;
@@ -1066,26 +1075,6 @@ struct ShaderLibrary {
         float edge = min(dashPattern, 0.5 - dashPattern);
         float antiAlias = smoothstep(0.0, 0.05, edge);
         return float4(in.color.rgb, in.color.a * antiAlias);
-    }
-
-    // === SATELLITE SHADERS ===
-    struct SatelliteVertexIn {
-        float4 position [[attribute(0)]];
-        float4 color [[attribute(1)]];
-    };
-
-    vertex float4 satellite_vertex(uint vid [[vertex_id]],
-                                    constant SatelliteVertexIn* vertices [[buffer(0)]],
-                                    constant Uniforms &uniforms [[buffer(1)]]) {
-        float4 worldPos = vertices[vid].position;
-        float4 clipPos = uniforms.projectionMatrix * uniforms.viewMatrix * worldPos;
-        clipPos.z = clipPos.w;
-        return clipPos;
-    }
-
-    fragment float4 satellite_fragment(float4 position [[position]],
-                                        float4 color [[color(0)]]) {
-        return color;
     }
 
     // === INSTANCED SATELLITE SHADERS ===
@@ -1641,8 +1630,8 @@ struct ShaderLibrary {
     // === CONSTELLATION LINE SHADERS ===
 
     struct ConstellationLineVertexIn {
-        float3 position;
-        float4 color;
+        float3 position [[attribute(0)]];
+        float4 color [[attribute(1)]];
     };
 
     struct ConstellationLineVertexOut {
