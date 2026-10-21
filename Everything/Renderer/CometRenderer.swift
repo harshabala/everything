@@ -27,6 +27,7 @@ class CometRenderer {
         pipelineDescriptor.vertexFunction = vertexFunction
         pipelineDescriptor.fragmentFunction = fragmentFunction
         pipelineDescriptor.colorAttachments[0].pixelFormat = colorPixelFormat
+        pipelineDescriptor.depthAttachmentPixelFormat = .depth32Float // drawn inside the HDR pass, which has a depth target
         pipelineDescriptor.colorAttachments[0].isBlendingEnabled = true
         pipelineDescriptor.colorAttachments[0].sourceRGBBlendFactor = .sourceAlpha
         pipelineDescriptor.colorAttachments[0].destinationRGBBlendFactor = .one
@@ -112,7 +113,7 @@ class CometRenderer {
         encoder.setVertexBuffer(particleBuffer, offset: 0, index: 0)
 
         var uniformData = uniforms
-        encoder.setVertexBytes(&uniformData, length: MemoryLayout<Uniforms>.size, index: 1)
+        encoder.setVertexBytes(&uniformData, length: MemoryLayout<Uniforms>.stride, index: 1)
 
         var pos = cometPosition
         encoder.setVertexBytes(&pos, length: MemoryLayout<SIMD3<Float>>.size, index: 2)

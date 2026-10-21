@@ -31,6 +31,7 @@ class BlackHoleRenderer {
         lensingDesc.vertexFunction = lensingVertFn
         lensingDesc.fragmentFunction = lensingFragFn
         lensingDesc.colorAttachments[0].pixelFormat = colorPixelFormat
+        lensingDesc.depthAttachmentPixelFormat = .depth32Float // drawn inside the HDR pass, which has a depth target
         lensingDesc.colorAttachments[0].isBlendingEnabled = true
         lensingDesc.colorAttachments[0].sourceRGBBlendFactor = .sourceAlpha
         lensingDesc.colorAttachments[0].destinationRGBBlendFactor = .oneMinusSourceAlpha
@@ -48,6 +49,7 @@ class BlackHoleRenderer {
         diskDesc.vertexFunction = diskVertFn
         diskDesc.fragmentFunction = diskFragFn
         diskDesc.colorAttachments[0].pixelFormat = colorPixelFormat
+        diskDesc.depthAttachmentPixelFormat = .depth32Float // drawn inside the HDR pass, which has a depth target
         diskDesc.colorAttachments[0].isBlendingEnabled = true
         diskDesc.colorAttachments[0].sourceRGBBlendFactor = .sourceAlpha
         diskDesc.colorAttachments[0].destinationRGBBlendFactor = .one
@@ -105,10 +107,10 @@ class BlackHoleRenderer {
         encoder.setVertexBuffer(quadVertexBuffer, offset: 0, index: 0)
 
         var bhData = blackHole
-        encoder.setFragmentBytes(&bhData, length: MemoryLayout<BlackHoleUniformsSwift>.size, index: 1)
+        encoder.setFragmentBytes(&bhData, length: MemoryLayout<BlackHoleUniformsSwift>.stride, index: 1)
 
         var uniformData = uniforms
-        encoder.setFragmentBytes(&uniformData, length: MemoryLayout<Uniforms>.size, index: 2)
+        encoder.setFragmentBytes(&uniformData, length: MemoryLayout<Uniforms>.stride, index: 2)
 
         encoder.setDepthStencilState(nil)
         encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
@@ -116,11 +118,11 @@ class BlackHoleRenderer {
         guard let accretionPipe = accretionDiskPipeline else { return }
         encoder.setRenderPipelineState(accretionPipe)
         var modelMatrix = float4x4.translation(blackHole.position)
-        encoder.setVertexBytes(&modelMatrix, length: MemoryLayout<float4x4>.size, index: 2)
+        encoder.setVertexBytes(&modelMatrix, length: MemoryLayout<float4x4>.stride, index: 2)
         encoder.setVertexBuffer(diskVertexBuffer, offset: 0, index: 0)
-        encoder.setVertexBytes(&uniformData, length: MemoryLayout<Uniforms>.size, index: 1)
-        encoder.setFragmentBytes(&bhData, length: MemoryLayout<BlackHoleUniformsSwift>.size, index: 0)
-        encoder.setFragmentBytes(&uniformData, length: MemoryLayout<Uniforms>.size, index: 1)
+        encoder.setVertexBytes(&uniformData, length: MemoryLayout<Uniforms>.stride, index: 1)
+        encoder.setFragmentBytes(&bhData, length: MemoryLayout<BlackHoleUniformsSwift>.stride, index: 0)
+        encoder.setFragmentBytes(&uniformData, length: MemoryLayout<Uniforms>.stride, index: 1)
         encoder.drawIndexedPrimitives(type: .triangle, indexCount: diskIndexCount, indexType: .uint32, indexBuffer: diskIndexBuffer, indexBufferOffset: 0)
     }
 }

@@ -25,6 +25,7 @@ class LabelRenderer {
         descriptor.vertexFunction = vertexFunction
         descriptor.fragmentFunction = fragmentFunction
         descriptor.colorAttachments[0].pixelFormat = colorPixelFormat
+        descriptor.depthAttachmentPixelFormat = .depth32Float // drawn inside the HDR pass, which has a depth target
         descriptor.colorAttachments[0].isBlendingEnabled = true
         descriptor.colorAttachments[0].sourceRGBBlendFactor = .sourceAlpha
         descriptor.colorAttachments[0].destinationRGBBlendFactor = .one
@@ -112,8 +113,8 @@ class LabelRenderer {
 
         encoder.setRenderPipelineState(pipeline)
         var uniformsData = uniforms
-        encoder.setVertexBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 1)
-        encoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 0)
+        encoder.setVertexBytes(&uniformsData, length: MemoryLayout<Uniforms>.stride, index: 1)
+        encoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.stride, index: 0)
 
         let cameraPos = SIMD3<Float>(camera.position)
 
@@ -157,8 +158,8 @@ class LabelRenderer {
                 padding: SIMD2<Float>(0, 0)
             )
 
-            encoder.setVertexBytes(&data, length: MemoryLayout<LabelData>.size, index: 0)
-            encoder.setFragmentBytes(&data, length: MemoryLayout<LabelData>.size, index: 1)
+            encoder.setVertexBytes(&data, length: MemoryLayout<LabelData>.stride, index: 0)
+            encoder.setFragmentBytes(&data, length: MemoryLayout<LabelData>.stride, index: 1)
             encoder.setFragmentTexture(texture, index: 0)
 
             encoder.drawPrimitives(type: .point, vertexStart: 0, vertexCount: 1)

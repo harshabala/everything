@@ -69,7 +69,6 @@ class SunRenderer {
             blendDestRGB: MTLBlendFactor = .oneMinusSourceAlpha,
             blendSourceAlpha: MTLBlendFactor = .sourceAlpha,
             blendDestAlpha: MTLBlendFactor = .oneMinusSourceAlpha,
-            hasDepth: Bool = true,
             vertexDescriptor: MTLVertexDescriptor? = nil
         ) -> MTLRenderPipelineState? {
             let descriptor = MTLRenderPipelineDescriptor()
@@ -90,9 +89,8 @@ class SunRenderer {
                 descriptor.colorAttachments[0].sourceAlphaBlendFactor = blendSourceAlpha
                 descriptor.colorAttachments[0].destinationAlphaBlendFactor = blendDestAlpha
             }
-            if hasDepth {
-                descriptor.depthAttachmentPixelFormat = .depth32Float
-            }
+            // Every Sun pass draws inside the HDR pass, which always has a depth target.
+            descriptor.depthAttachmentPixelFormat = .depth32Float
             if let vd = vertexDescriptor {
                 descriptor.vertexDescriptor = vd
             }
@@ -124,7 +122,6 @@ class SunRenderer {
             vertexName: "sun_surface_vertex",
             fragmentName: "sun_surface_fragment",
             isBlending: false,
-            hasDepth: true,
             vertexDescriptor: sphereVertexDescriptor
         )
 
@@ -135,8 +132,7 @@ class SunRenderer {
             blendSourceRGB: .sourceAlpha,
             blendDestRGB: .one,
             blendSourceAlpha: .sourceAlpha,
-            blendDestAlpha: .one,
-            hasDepth: false
+            blendDestAlpha: .one
         )
 
         prominencePipeline = makePipeline(
@@ -146,8 +142,7 @@ class SunRenderer {
             blendSourceRGB: .sourceAlpha,
             blendDestRGB: .one,
             blendSourceAlpha: .sourceAlpha,
-            blendDestAlpha: .one,
-            hasDepth: true
+            blendDestAlpha: .one
         )
 
         subsurfacePipeline = makePipeline(
@@ -158,7 +153,6 @@ class SunRenderer {
             blendDestRGB: .one,
             blendSourceAlpha: .sourceAlpha,
             blendDestAlpha: .one,
-            hasDepth: true,
             vertexDescriptor: sphereVertexDescriptor
         )
 
@@ -297,13 +291,13 @@ class SunRenderer {
         guard let sunSurfacePipeline = sunSurfacePipeline else { return }
         encoder.setRenderPipelineState(sunSurfacePipeline)
         encoder.setVertexBuffer(sphereMesh.vertexBuffer, offset: 0, index: 0)
-        encoder.setVertexBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 1)
-        encoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 0)
-        encoder.setFragmentBytes(&fragUniforms, length: MemoryLayout<SunSurfaceFragmentUniforms>.size, index: 1)
+        encoder.setVertexBytes(&uniformsData, length: MemoryLayout<Uniforms>.stride, index: 1)
+        encoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.stride, index: 0)
+        encoder.setFragmentBytes(&fragUniforms, length: MemoryLayout<SunSurfaceFragmentUniforms>.stride, index: 1)
         if let sdoTexture = sdoTexture {
             encoder.setFragmentTexture(sdoTexture, index: 0)
         }
-        encoder.setFragmentBytes(&hasSDOVal, length: MemoryLayout<Int32>.size, index: 2)
+        encoder.setFragmentBytes(&hasSDOVal, length: MemoryLayout<Int32>.stride, index: 2)
         encoder.drawIndexedPrimitives(type: .triangle, indexCount: sphereMesh.indexCount, indexType: .uint32, indexBuffer: sphereMesh.indexBuffer, indexBufferOffset: 0)
     }
 
@@ -343,9 +337,9 @@ class SunRenderer {
         guard let subsurfacePipeline = subsurfacePipeline else { return }
         encoder.setRenderPipelineState(subsurfacePipeline)
         encoder.setVertexBuffer(sphereMesh.vertexBuffer, offset: 0, index: 0)
-        encoder.setVertexBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 1)
-        encoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 0)
-        encoder.setFragmentBytes(&fragUniforms, length: MemoryLayout<SunSurfaceFragmentUniforms>.size, index: 1)
+        encoder.setVertexBytes(&uniformsData, length: MemoryLayout<Uniforms>.stride, index: 1)
+        encoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.stride, index: 0)
+        encoder.setFragmentBytes(&fragUniforms, length: MemoryLayout<SunSurfaceFragmentUniforms>.stride, index: 1)
         encoder.drawIndexedPrimitives(type: .triangle, indexCount: sphereMesh.indexCount, indexType: .uint32, indexBuffer: sphereMesh.indexBuffer, indexBufferOffset: 0)
     }
 
@@ -378,8 +372,8 @@ class SunRenderer {
         guard let coronaPipeline = coronaPipeline else { return }
         encoder.setRenderPipelineState(coronaPipeline)
         encoder.setVertexBuffer(quadVertexBuffer, offset: 0, index: 0)
-        encoder.setVertexBytes(&coronaUniforms, length: MemoryLayout<CoronaUniforms>.size, index: 1)
-        encoder.setFragmentBytes(&coronaUniforms, length: MemoryLayout<CoronaUniforms>.size, index: 0)
+        encoder.setVertexBytes(&coronaUniforms, length: MemoryLayout<CoronaUniforms>.stride, index: 1)
+        encoder.setFragmentBytes(&coronaUniforms, length: MemoryLayout<CoronaUniforms>.stride, index: 0)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)
     }
 
@@ -405,8 +399,8 @@ class SunRenderer {
         guard let prominencePipeline = prominencePipeline else { return }
         encoder.setRenderPipelineState(prominencePipeline)
         encoder.setVertexBuffer(buffer, offset: 0, index: 0)
-        encoder.setVertexBytes(&promUniforms, length: MemoryLayout<ProminenceUniforms>.size, index: 1)
-        encoder.setFragmentBytes(&promUniforms, length: MemoryLayout<ProminenceUniforms>.size, index: 0)
+        encoder.setVertexBytes(&promUniforms, length: MemoryLayout<ProminenceUniforms>.stride, index: 1)
+        encoder.setFragmentBytes(&promUniforms, length: MemoryLayout<ProminenceUniforms>.stride, index: 0)
         encoder.drawPrimitives(type: .point, vertexStart: 0, vertexCount: prominenceParticleCount)
     }
     

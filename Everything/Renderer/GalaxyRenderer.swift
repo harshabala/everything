@@ -43,6 +43,7 @@ class GalaxyRenderer {
         descriptor.vertexFunction = vertexFunction
         descriptor.fragmentFunction = fragmentFunction
         descriptor.colorAttachments[0].pixelFormat = colorPixelFormat
+        descriptor.depthAttachmentPixelFormat = .depth32Float // drawn inside the HDR pass, which has a depth target
         descriptor.colorAttachments[0].isBlendingEnabled = true
         descriptor.colorAttachments[0].sourceRGBBlendFactor = .sourceAlpha
         descriptor.colorAttachments[0].destinationRGBBlendFactor = .one
@@ -62,6 +63,7 @@ class GalaxyRenderer {
         bbDescriptor.vertexFunction = bbVertexFunction
         bbDescriptor.fragmentFunction = bbFragmentFunction
         bbDescriptor.colorAttachments[0].pixelFormat = colorPixelFormat
+        bbDescriptor.depthAttachmentPixelFormat = .depth32Float // drawn inside the HDR pass, which has a depth target
         bbDescriptor.colorAttachments[0].isBlendingEnabled = true
         bbDescriptor.colorAttachments[0].sourceRGBBlendFactor = .sourceAlpha
         bbDescriptor.colorAttachments[0].destinationRGBBlendFactor = .one
@@ -210,16 +212,16 @@ class GalaxyRenderer {
         var uniformsData = uniforms
         encoder.setRenderPipelineState(pipeline)
         encoder.setVertexBuffer(particleBuffer, offset: 0, index: 0)
-        encoder.setVertexBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 1)
-        encoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 0)
+        encoder.setVertexBytes(&uniformsData, length: MemoryLayout<Uniforms>.stride, index: 1)
+        encoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.stride, index: 0)
         encoder.drawPrimitives(type: .point, vertexStart: 0, vertexCount: particleCount)
 
         if !distantGalaxies.isEmpty, let galaxyBuffer = distantGalaxyBuffer,
            let billboardPipe = billboardPipelineState {
             encoder.setRenderPipelineState(billboardPipe)
             encoder.setVertexBuffer(galaxyBuffer, offset: 0, index: 0)
-            encoder.setVertexBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 1)
-            encoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 0)
+            encoder.setVertexBytes(&uniformsData, length: MemoryLayout<Uniforms>.stride, index: 1)
+            encoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.stride, index: 0)
             encoder.drawPrimitives(type: .point, vertexStart: 0, vertexCount: distantGalaxies.count)
         }
     }

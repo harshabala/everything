@@ -12,6 +12,8 @@ struct CelestialBodyDataSwift {
 class CelestialBodyRenderer {
     var pipelineState: MTLRenderPipelineState?
     var sphereMesh: (vertexBuffer: MTLBuffer, indexBuffer: MTLBuffer, indexCount: Int)
+    /// Bound when a body has no texture, so the slot never holds another pass's texture (e.g. the skybox cube).
+    let placeholderTexture: MTLTexture?
 
     init(device: MTLDevice, library: MTLLibrary, colorPixelFormat: MTLPixelFormat = .bgra8Unorm_srgb) {
         let vertexFunction = library.makeFunction(name: "celestial_vertex")!
@@ -53,6 +55,11 @@ class CelestialBodyRenderer {
         }
 
         sphereMesh = CelestialBodyRenderer.createSphereMesh(device: device, segments: 128)
+
+        let placeholderDesc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: 1, height: 1, mipmapped: false)
+        placeholderTexture = device.makeTexture(descriptor: placeholderDesc)
+        var white: [UInt8] = [255, 255, 255, 255]
+        placeholderTexture?.replace(region: MTLRegionMake2D(0, 0, 1, 1), mipmapLevel: 0, withBytes: &white, bytesPerRow: 4)
     }
 
     static func createSphereMesh(device: MTLDevice, segments: Int = 128) -> (vertexBuffer: MTLBuffer, indexBuffer: MTLBuffer, indexCount: Int) {
@@ -117,18 +124,19 @@ class CelestialBodyRenderer {
 
         encoder.setRenderPipelineState(pipeline)
         encoder.setVertexBuffer(sphereMesh.vertexBuffer, offset: 0, index: 0)
-        encoder.setVertexBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 1)
-        encoder.setVertexBytes(&bodyData, length: MemoryLayout<CelestialBodyDataSwift>.size, index: 2)
-        encoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.size, index: 0)
-        encoder.setFragmentBytes(&bodyData, length: MemoryLayout<CelestialBodyDataSwift>.size, index: 1)
+        encoder.setVertexBytes(&uniformsData, length: MemoryLayout<Uniforms>.stride, index: 1)
+        encoder.setVertexBytes(&bodyData, length: MemoryLayout<CelestialBodyDataSwift>.stride, index: 2)
+        encoder.setFragmentBytes(&uniformsData, length: MemoryLayout<Uniforms>.stride, index: 0)
+        encoder.setFragmentBytes(&bodyData, length: MemoryLayout<CelestialBodyDataSwift>.stride, index: 1)
 
         if let texture = texture {
             encoder.setFragmentTexture(texture, index: 0)
             var hasTexture: Int32 = 1
-            encoder.setFragmentBytes(&hasTexture, length: MemoryLayout<Int32>.size, index: 2)
+            encoder.setFragmentBytes(&hasTexture, length: MemoryLayout<Int32>.stride, index: 2)
         } else {
+            encoder.setFragmentTexture(placeholderTexture, index: 0)
             var hasTexture: Int32 = 0
-            encoder.setFragmentBytes(&hasTexture, length: MemoryLayout<Int32>.size, index: 2)
+            encoder.setFragmentBytes(&hasTexture, length: MemoryLayout<Int32>.stride, index: 2)
         }
 
         var sunDirection = SIMD4<Float>(1.0, 0.3, 0.5, 0.0)

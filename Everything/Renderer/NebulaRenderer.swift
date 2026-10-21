@@ -28,6 +28,7 @@ class NebulaRenderer {
         descriptor.vertexFunction = vertexFunction
         descriptor.fragmentFunction = fragmentFunction
         descriptor.colorAttachments[0].pixelFormat = colorPixelFormat
+        descriptor.depthAttachmentPixelFormat = .depth32Float // drawn inside the HDR pass, which has a depth target
         descriptor.colorAttachments[0].isBlendingEnabled = true
         descriptor.colorAttachments[0].sourceRGBBlendFactor = .one
         descriptor.colorAttachments[0].destinationRGBBlendFactor = .oneMinusSourceAlpha
@@ -76,8 +77,8 @@ class NebulaRenderer {
 
         encoder.setRenderPipelineState(pipeline)
         encoder.setVertexBuffer(quadVertexBuffer, offset: 0, index: 0)
-        encoder.setVertexBytes(&fragUniforms, length: MemoryLayout<NebulaFragmentUniforms>.size, index: 1)
-        encoder.setFragmentBytes(&fragUniforms, length: MemoryLayout<NebulaFragmentUniforms>.size, index: 0)
+        encoder.setVertexBytes(&fragUniforms, length: MemoryLayout<NebulaFragmentUniforms>.stride, index: 1)
+        encoder.setFragmentBytes(&fragUniforms, length: MemoryLayout<NebulaFragmentUniforms>.stride, index: 0)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)
     }
 }
