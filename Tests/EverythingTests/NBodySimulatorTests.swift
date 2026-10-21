@@ -5,11 +5,6 @@ import simd
 
 struct NBodySimulatorTests {
     
-    @Test func testInstantiation() {
-        let sim = NBodySimulator()
-        #expect(sim != nil)
-    }
-    
     @Test func testAddBody() {
         let sim = NBodySimulator()
         let id = sim.addBody(
@@ -20,7 +15,7 @@ struct NBodySimulatorTests {
             velocity: SIMD3<Double>(0, 29780, 0),
             color: SIMD4<Float>(1, 1, 1, 1)
         )
-        #expect(id != nil)
+        #expect(sim.bodies.first?.id == id)
         #expect(sim.bodies.count == 1)
     }
     

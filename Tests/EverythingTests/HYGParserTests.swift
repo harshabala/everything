@@ -5,11 +5,6 @@ import simd
 
 struct HYGParserTests {
     
-    @Test func testInstantiation() {
-        let parser = HYGParser()
-        #expect(parser != nil)
-    }
-    
     @Test func testParseInvalidURL() {
         let parser = HYGParser()
         #expect(throws: (any Error).self) { try parser.parse(csvURL: URL(fileURLWithPath: "/nonexistent/file.csv")) }

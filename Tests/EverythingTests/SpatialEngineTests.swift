@@ -5,11 +5,6 @@ import simd
 
 struct SpatialEngineTests {
     
-    @Test func testInstantiation() {
-        let engine = SpatialEngine()
-        #expect(engine != nil)
-    }
-    
     @Test func testInsert() {
         let engine = SpatialEngine()
         engine.insert(

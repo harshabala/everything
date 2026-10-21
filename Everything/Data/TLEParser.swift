@@ -82,7 +82,7 @@ class TLEParser {
     }
     
     func parse(tleString: String) throws -> [TLERecord] {
-        var lines = tleString.components(separatedBy: .newlines)
+        let lines = tleString.components(separatedBy: .newlines)
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
         

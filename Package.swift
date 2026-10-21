@@ -17,7 +17,7 @@ let package = Package(
                 "Resources/Info.plist"
             ],
             swiftSettings: [
-                .unsafeFlags(["-swift-version", "5"]),
+                .swiftLanguageMode(.v5),
             ],
             linkerSettings: [
                 .linkedFramework("Metal"),

@@ -5,11 +5,6 @@ import simd
 
 struct NGCParserTests {
     
-    @Test func testInstantiation() {
-        let parser = NGCParser()
-        #expect(parser != nil)
-    }
-    
     @Test func testParseInvalidURL() {
         let parser = NGCParser()
         #expect(throws: (any Error).self) { try parser.parse(csvURL: URL(fileURLWithPath: "/nonexistent/ngc.csv")) }

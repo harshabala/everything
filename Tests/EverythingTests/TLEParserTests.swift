@@ -5,11 +5,6 @@ import simd
 
 struct TLEParserTests {
     
-    @Test func testInstantiation() {
-        let parser = TLEParser()
-        #expect(parser != nil)
-    }
-    
     @Test func testParseTLEString() throws {
         let parser = TLEParser()
         
@@ -76,6 +71,6 @@ struct TLEParserTests {
             checksum2: 0
         )
         
-        #expect(tle.orbitType != nil)
+        #expect(tle.orbitType == .leo) // ISS-like elements
     }
 }

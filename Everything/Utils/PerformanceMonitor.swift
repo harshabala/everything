@@ -19,7 +19,7 @@ class PerformanceMonitor: ObservableObject {
     init() {
         lastFpsTime = CFAbsoluteTimeGetCurrent()
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
-            self?.updateMemory()
+            MainActor.assumeIsolated { self?.updateMemory() } // scheduled on the main run loop
         }
     }
     

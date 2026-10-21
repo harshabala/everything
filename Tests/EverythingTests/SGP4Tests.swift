@@ -5,11 +5,6 @@ import simd
 
 struct SGP4Tests {
     
-    @Test func testInstantiation() {
-        let propagator = SGP4Propagator()
-        #expect(propagator != nil)
-    }
-    
     @Test func testInitializeWithTLE() {
         let propagator = SGP4Propagator()
         

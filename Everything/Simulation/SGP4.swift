@@ -69,7 +69,7 @@ class SGP4Propagator {
         let coef1 = coef / pow(psisq, 3.5)
         let c2 = coef1 * xnodp * (aodp * (1.0 + 1.5 * etasq + eeta * (4.0 + etasq)) + 0.375 * j2 * tsi / psisq * x3thm1 * (8.0 + 3.0 * etasq * (8.0 + etasq)))
         
-        var x1mth2 = 1.0 - theta2
+        let x1mth2 = 1.0 - theta2
         let c1 = bstar * c2
         var c3 = 0.0, c4 = 0.0, c5 = 0.0
         if isimp == 0 {
@@ -79,7 +79,6 @@ class SGP4Propagator {
         }
         
         let omgdot = -0.5 * j2 * pinvsq * xnodp * (5.0 * theta2 - 1.0)
-        let x1m5th = 1.0 - 5.0 * theta2
         let xnodot = -1.5 * j2 * pinvsq * xnodp * cosio
         let xmdot = xnodp - 1.5 * j2 * pinvsq * xnodp * sqrt(betao2) * x3thm1
         
@@ -93,20 +92,19 @@ class SGP4Propagator {
     }
     
     func propagate(state: SGP4State, tle: TLERecord, minutesSinceEpoch tsince: Double) -> (position: SIMD3<Double>, velocity: SIMD3<Double>)? {
-        let xno = tle.meanMotion * _twopi / 1440.0
         let ecco = tle.eccentricity
         let mo = tle.meanAnomaly * .pi / 180.0
         let omegao = tle.raan * .pi / 180.0
         let argpo = tle.argPerigee * .pi / 180.0
         
         let xmdf = mo + state.xmdot * tsince
-        var omgadf = argpo + state.omgdot * tsince
+        let omgadf = argpo + state.omgdot * tsince
         let xnodf = omegao + state.xnodot * tsince
         
-        var tsq = tsince * tsince
+        let tsq = tsince * tsince
         let tempa = 1.0 - state.t2cof * tsq
-        var e = ecco - state.aycof * tsince
-        var a = state.aodp * tempa
+        let e = ecco - state.aycof * tsince
+        let a = state.aodp * tempa
         
         // Simplified Kepler solving
         var m = xmdf.truncatingRemainder(dividingBy: _twopi)
@@ -129,7 +127,7 @@ class SGP4Propagator {
         let esine = e * sine
         let elsq = e * e
         let pl = a * (1.0 - elsq) // parameter
-        var r = a * (1.0 - ecose) // radius
+        let r = a * (1.0 - ecose) // radius
         
         let rdot = xke * sqrt(a) * esine / r
         let rfdot = xke * sqrt(pl) / r
@@ -140,8 +138,6 @@ class SGP4Propagator {
         
         let snu2 = sin(u2)
         let csu2 = cos(u2)
-        let sn2u2 = 2.0 * snu2 * csu2
-        let cs2u2 = 2.0 * csu2 * csu2 - 1.0
         
         // Final position ECI
         let ux = r * (csu2 * cos(xnodf) - snu2 * state.cosio * sin(xnodf))

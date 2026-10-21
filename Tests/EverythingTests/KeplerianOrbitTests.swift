@@ -5,11 +5,6 @@ import simd
 
 struct KeplerianOrbitTests {
     
-    @Test func testInstantiation() {
-        let orbit = KeplerianOrbit()
-        #expect(orbit != nil)
-    }
-    
     @Test func testJupiterElements() {
         let jupiter = KeplerianOrbit.jupiter
         #expect(jupiter.semiMajorAxis > 0)

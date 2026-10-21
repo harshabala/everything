@@ -35,7 +35,6 @@ class KeplerianOrbit {
     }
     
     func position(elements: OrbitalElements, at julianDate: Double) -> SIMD3<Double> {
-        let nStr = 2.0 * .pi / (elements.orbitalPeriod / 86400.0) // rad/day approx if not using exact
         let a_meters = elements.semiMajorAxis * 1.495978707e11
         let n = sqrt(elements.mu / pow(a_meters, 3)) // mean motion in rad/s
         let t_diff_s = (julianDate - elements.epoch) * 86400.0
@@ -101,7 +100,6 @@ class KeplerianOrbit {
         
         let nu = 2.0 * atan2(sqrt(1.0 + e) * sin(M_ecc / 2.0), sqrt(1.0 - e) * cos(M_ecc / 2.0))
         
-        let r = a * (1.0 - e * cos(M_ecc))
         let v_r = sqrt(mu / a) * e * sin(nu)
         let v_t = sqrt(mu / a) * (1.0 + e * cos(nu))
         

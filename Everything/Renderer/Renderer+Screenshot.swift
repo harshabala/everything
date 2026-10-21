@@ -1,4 +1,4 @@
-import MetalKit
+@preconcurrency import MetalKit
 import ImageIO
 import UniformTypeIdentifiers
 

@@ -141,13 +141,13 @@ class AppCoordinator: ObservableObject {
     
     private func setupDataLoadListeners() {
         NotificationCenter.default.addObserver(forName: .hygStarsLoaded, object: nil, queue: .main) { [weak self] _ in
-            self?.rebuildSearchIndex()
+            MainActor.assumeIsolated { self?.rebuildSearchIndex() }
         }
         NotificationCenter.default.addObserver(forName: .tlesLoaded, object: nil, queue: .main) { [weak self] _ in
-            self?.rebuildSearchIndex()
+            MainActor.assumeIsolated { self?.rebuildSearchIndex() }
         }
         NotificationCenter.default.addObserver(forName: .ngcLoaded, object: nil, queue: .main) { [weak self] _ in
-            self?.rebuildSearchIndex()
+            MainActor.assumeIsolated { self?.rebuildSearchIndex() }
         }
     }
     
