@@ -45,8 +45,8 @@ struct HYGStar {
     
     var luminosityClass: String? {
         if let spec = spectrum {
-            if spec.contains("V") { return "V" }
             if spec.contains("IV") { return "IV" }
+            if spec.contains("V") { return "V" }
             if spec.contains("III") { return "III" }
             if spec.contains("II") { return "II" }
             if spec.contains("I") { return "I" }
@@ -81,13 +81,13 @@ class HYGParser {
         var lines = content.components(separatedBy: .newlines)
         guard lines.count > 1 else { return [] }
         
-        let header = lines.removeFirst() // Remove header
+        lines.removeFirst() // header
         var stars: [HYGStar] = []
         let total = lines.count
         
         for (index, line) in lines.enumerated() {
             if line.isEmpty { continue }
-            let cols = line.components(separatedBy: ",")
+            let cols = Self.fields(of: line)
             if cols.count < 37 { continue } // Ensure full parsed row
             
             guard let id = Int(cols[0]),
@@ -150,6 +150,38 @@ class HYGParser {
         return stars
     }
     
+    /// Splits one CSV line, honouring double quotes ("a,b" and "" escapes). HYG v4 quotes text fields.
+    static func fields(of line: String) -> [String] {
+        var fields: [String] = []
+        var current = ""
+        var inQuotes = false
+        var chars = line.makeIterator()
+        var pending: Character? = nil
+        while let c = pending ?? chars.next() {
+            pending = nil
+            if inQuotes {
+                if c == "\"" {
+                    if let next = chars.next() {
+                        if next == "\"" { current.append("\"") } else { inQuotes = false; pending = next }
+                    } else {
+                        inQuotes = false
+                    }
+                } else {
+                    current.append(c)
+                }
+            } else if c == "\"" {
+                inQuotes = true
+            } else if c == "," {
+                fields.append(current)
+                current = ""
+            } else {
+                current.append(c)
+            }
+        }
+        fields.append(current)
+        return fields
+    }
+
     func parseAsync(csvURL: URL, progress: @escaping (Int, Int) -> Void = { _, _ in }) async throws -> [HYGStar] {
         return try await Task.detached(priority: .userInitiated) {
             return try self.parse(csvURL: csvURL, progress: progress)
