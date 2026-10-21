@@ -29,6 +29,7 @@ struct SearchBar: View {
                         Image(systemName: "xmark.circle.fill")
                             .foregroundColor(.secondary)
                     }.buttonStyle(PlainButtonStyle())
+                    .accessibilityLabel("Clear search")
                 }
             }
             .padding()

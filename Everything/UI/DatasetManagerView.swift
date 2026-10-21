@@ -16,6 +16,8 @@ struct DatasetManagerView: View {
                 Button { withAnimation { appState.showDatasetManager = false } } label: {
                     Image(systemName: "xmark").foregroundColor(.secondary)
                 }.buttonStyle(.plain)
+                .accessibilityLabel("Close")
+                .help("Close")
             }
             .padding()
             
@@ -145,14 +147,18 @@ struct DatasetRow: View {
                     Image(systemName: dataset.isPinned ? "pin.fill" : "pin")
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(dataset.isPinned ? "Unpin \(dataset.name)" : "Pin \(dataset.name)")
+                .help(dataset.isPinned ? "Unpin: allow automatic eviction" : "Pin: never evict automatically")
                 .foregroundColor(dataset.isPinned ? .blue : .secondary)
                 
                 Button {
-                    // Trash
+                    StorageManager.shared.remove(dataset.id)
                 } label: {
                     Image(systemName: "trash")
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Delete \(dataset.name)")
+                .help("Delete downloaded file")
                 .foregroundColor(.red)
             } else {
                 Button {
@@ -161,6 +167,8 @@ struct DatasetRow: View {
                     Image(systemName: "icloud.and.arrow.down")
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Download \(dataset.name)")
+                .help("Download")
                 .foregroundColor(.accentColor)
             }
         }
@@ -200,6 +208,8 @@ struct ActiveDownloadRow: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill").foregroundColor(.secondary)
                 }.buttonStyle(.plain)
+                .accessibilityLabel("Cancel download")
+                .help("Cancel download")
             }
             ProgressView(value: task.progress)
             HStack {

@@ -22,6 +22,7 @@ struct ObjectInspector: View {
                         .foregroundColor(.secondary)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Close inspector")
             }
             .padding()
             

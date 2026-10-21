@@ -39,6 +39,8 @@ struct HUDOverlay: View {
                                 .foregroundColor(.white)
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel("Search")
+                        .help("Search")
                     }
                 }
                 .padding()

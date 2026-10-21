@@ -51,6 +51,7 @@ struct AlertBannerView: View {
                     .foregroundColor(.secondary)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("Dismiss alert")
         }
         .padding()
         .background(backgroundColor)

@@ -7,9 +7,9 @@ struct TimelineBar: View {
     var body: some View {
         HStack(spacing: 16) {
             HStack(spacing: 4) {
-                speedButton(icon: "backward.end.alt.fill", action: { timeController.setSpeed(-1_000_000) })
-                speedButton(icon: "backward.end.fill", action: { timeController.setSpeed(-86400) })
-                speedButton(icon: "backward.fill", action: { timeController.setSpeed(-3600) })
+                speedButton(icon: "backward.end.alt.fill", label: "Rewind at a million times speed", action: { timeController.setSpeed(-1_000_000) })
+                speedButton(icon: "backward.end.fill", label: "Rewind one day per second", action: { timeController.setSpeed(-86400) })
+                speedButton(icon: "backward.fill", label: "Rewind one hour per second", action: { timeController.setSpeed(-3600) })
                 
                 Button { timeController.togglePause() } label: {
                     Image(systemName: timeController.isPaused ? "play.fill" : "pause.fill")
@@ -18,10 +18,12 @@ struct TimelineBar: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(timeController.isPaused ? "Play" : "Pause")
+                .help(timeController.isPaused ? "Play" : "Pause")
                 
-                speedButton(icon: "forward.fill", action: { timeController.setSpeed(3600) })
-                speedButton(icon: "forward.end.fill", action: { timeController.setSpeed(86400) })
-                speedButton(icon: "forward.end.alt.fill", action: { timeController.setSpeed(1_000_000) })
+                speedButton(icon: "forward.fill", label: "Fast-forward one hour per second", action: { timeController.setSpeed(3600) })
+                speedButton(icon: "forward.end.fill", label: "Fast-forward one day per second", action: { timeController.setSpeed(86400) })
+                speedButton(icon: "forward.end.alt.fill", label: "Fast-forward at a million times speed", action: { timeController.setSpeed(1_000_000) })
             }
             
             Divider().frame(height: 30)
@@ -60,7 +62,7 @@ struct TimelineBar: View {
         .shadow(color: .black.opacity(0.3), radius: 10, y: 5)
     }
     
-    private func speedButton(icon: String, action: @escaping () -> Void) -> some View {
+    private func speedButton(icon: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.body)
@@ -69,6 +71,8 @@ struct TimelineBar: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .help(label)
     }
 }
 

@@ -25,6 +25,7 @@ struct AlertBanner: View {
                     .foregroundColor(.secondary)
             }
             .buttonStyle(PlainButtonStyle())
+            .accessibilityLabel("Dismiss alert")
         }
         .padding()
         .background(Color(NSColor.windowBackgroundColor).opacity(0.95))

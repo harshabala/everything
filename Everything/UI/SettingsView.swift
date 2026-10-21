@@ -14,7 +14,8 @@ struct SettingsView: View {
                 Spacer()
                 Button { appState.showSettings = false } label: {
                     Image(systemName: "xmark").foregroundColor(.secondary)
-                }.buttonStyle(.plain)
+                }
+                .accessibilityLabel("Close settings").buttonStyle(.plain)
             }
             .padding()
             

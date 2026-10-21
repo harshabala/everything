@@ -77,6 +77,19 @@ class StorageManager: ObservableObject {
         EventSystem.post(.storageEvicted, userInfo: ["id": datasetID])
     }
     
+    /// Deletes a downloaded dataset at the user's request (Dataset Manager trash button).
+    func remove(_ id: String) {
+        guard var ds = DatasetRegistry.shared.datasets[id] else { return }
+        if let url = DatasetRegistry.shared.localURL(for: id) {
+            try? FileManager.default.removeItem(at: url)
+        }
+        ds.isDownloaded = false
+        ds.downloadedAt = nil
+        DatasetRegistry.shared.datasets[id] = ds
+        DatasetRegistry.shared.persist()
+        refresh()
+    }
+    
     func setBudget(_ bytes: Int64) {
         let clamped = max(5_000_000_000, min(bytes, 40_000_000_000))
         budgetBytes = clamped

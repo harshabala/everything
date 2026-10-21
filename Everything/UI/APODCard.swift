@@ -27,6 +27,7 @@ struct APODCard: View {
                     Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
                         .foregroundColor(.secondary)
                 }.buttonStyle(.plain)
+                .accessibilityLabel(isExpanded ? "Collapse picture of the day" : "Expand picture of the day")
             }
 
             Text(entry.title)

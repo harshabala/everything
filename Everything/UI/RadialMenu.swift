@@ -90,5 +90,6 @@ struct RadialItemView: View {
         .animation(hoverAnimation, value: isHovered)
         .onHover { h in isHovered = h }
         .help(item.label)
+        .accessibilityLabel(item.label)
     }
 }
