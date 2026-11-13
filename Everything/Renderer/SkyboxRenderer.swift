@@ -146,7 +146,7 @@ struct SeededRNG {
     var state: UInt64
     mutating func next() -> Float {
         state = state &* 6364136223846793005 &+ 1442695040888963407
-        // Use the unsigned value: converting to Int64 traps once the top bit is set.
-        return Float(state % 1_000_000) / 1_000_000.0
+        // Use the high 24 bits: an LCG's low bits repeat with a short period.
+        return Float(state >> 40) / Float(1 << 24)
     }
 }

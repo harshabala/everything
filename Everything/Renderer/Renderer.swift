@@ -145,10 +145,10 @@ struct ShaderLibrary {
     };
 
     vertex SkyboxVertexOut skybox_vertex(uint vid [[vertex_id]],
-                                          constant float3* positions [[buffer(0)]],
+                                          constant packed_float3* positions [[buffer(0)]], // 12-byte stride, as SkyboxRenderer writes it
                                           constant Uniforms &uniforms [[buffer(1)]]) {
         SkyboxVertexOut out;
-        float3 pos = positions[vid];
+        float3 pos = float3(positions[vid]);
         float4x4 rotView = uniforms.viewMatrix;
         rotView.columns[3] = float4(0, 0, 0, 1);
         out.position = uniforms.projectionMatrix * rotView * float4(pos, 1.0);
@@ -972,8 +972,8 @@ struct ShaderLibrary {
         float d = 0.59;
         float e = 0.14;
         float3 tonemapped = clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
-        float3 gamma = pow(tonemapped, float3(1.0 / 2.2));
-        return float4(gamma, 1.0);
+        // The drawable is bgra8Unorm_srgb, so the hardware applies the sRGB curve on write.
+        return float4(tonemapped, 1.0);
     }
 
     // --- Ring Shaders ---
