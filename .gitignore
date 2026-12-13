@@ -1,8 +1,37 @@
+# SwiftPM / Xcode build output
 .build/
 .swiftpm/
 DerivedData/
+build/
 *.xcodeproj/xcuserdata/
-.DS_Store
+*.xcworkspace/xcuserdata/
 *.o
 *.d
+
+# Runtime-downloaded datasets (never commit)
 Everything/Resources/datasets/
+
+# macOS
+.DS_Store
+
+# Secrets / env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.mobileprovision
+
+# Editors and logs
+.idea/
+.vscode/
+*.log
+
+# Local agent / tooling folders
+.claude/
+.worktrees/
+.worktrees*/
+.aistudio/
+.superpowers/
+.brand-preview/
