@@ -6,7 +6,7 @@ import Metal
 /// The shader source is compiled at runtime, so a typo only shows up as a crash at launch.
 /// These tests compile it the same way the app does.
 struct ShaderLibraryTests {
-    static let device = MTLCreateSystemDefaultDevice()
+    nonisolated(unsafe) static let device = MTLCreateSystemDefaultDevice()
 
     /// Every function the renderers require (makeFunction(name:), vertexName:, fragmentName:).
     /// star_medium_* is optional: StarRenderer skips that pass when it is missing.
